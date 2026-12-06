@@ -52,6 +52,16 @@ export class AIController implements InputReader {
       return;
     }
 
+    if (self.isGuiding) {
+      if (opponent.x > self.x) this.held.add(controls.right[0]);
+      return;
+    }
+
+    if (self.canUseUltimate && Math.random() < 0.015 * this.difficulty) {
+      this.pressed.add(controls.ultimate[0]);
+      return;
+    }
+
     let threatened = false;
     for (const p of projectiles) {
       if (p.ownerId === self.id || !p.isHittable || p.elevation !== self.elevation) {

@@ -10,13 +10,21 @@ import {
 } from "../engine/Collision";
 import type { Input } from "../engine/Input";
 import type { SoundManager } from "../engine/SoundManager";
-import type { Beam } from "../entities/Beam";
-import { Fighter, type SpecialEffectEvent } from "../entities/Fighter";
+import { drawSpriteFrame } from "../engine/SpriteRenderer";
+import { Beam } from "../entities/Beam";
+import {
+  Fighter,
+  type SpecialEffectEvent,
+  type UltimateEffectEvent,
+} from "../entities/Fighter";
 import {
   AreaEffect,
+  GenkiOrb,
+  GuidedReticle,
   ImpactSpark,
+  Projectile,
   TransformationAura,
-  type Projectile,
+  type FloatingText,
 } from "../entities/Projectile";
 import type { GameMode } from "./SelectScene";
 
@@ -41,6 +49,7 @@ export interface SceneAssets {
   arenaName: string;
   p1: FighterPack;
   p2: FighterPack;
+  portraits: LoadedSpriteSheet;
   impacto: LoadedSpriteSheet;
   cargaMax: LoadedSpriteSheet;
   energia: LoadedSpriteSheet;
@@ -88,6 +97,10 @@ export class ArenaScene {
   private readonly sparks: ImpactSpark[] = [];
   private readonly auras: TransformationAura[] = [];
   private readonly areaEffects: AreaEffect[] = [];
+  private readonly genkiOrbs: GenkiOrb[] = [];
+  private readonly reticles: GuidedReticle[] = [];
+  private readonly floatingTexts: FloatingText[] = [];
+  private readonly portraitsSheet: LoadedSpriteSheet;
   private readonly impactoSheet: LoadedSpriteSheet;
   private readonly cargaMaxSheet: LoadedSpriteSheet;
   private readonly vegetaShieldSheet: LoadedSpriteSheet;
@@ -118,6 +131,7 @@ export class ArenaScene {
     this.height = assets.arena.data.height;
     this.camX = this.width / 2;
     this.camY = this.height / 2;
+    this.portraitsSheet = assets.portraits;
     this.impactoSheet = assets.impacto;
     this.cargaMaxSheet = assets.cargaMax;
     this.vegetaShieldSheet = assets.vegetaShield;
@@ -139,7 +153,12 @@ export class ArenaScene {
       id: "p1",
       label: `P1 ${assets.p1.meta.name}`,
       superLabel: assets.p1.meta.superLabel,
+      portraitFrame: assets.p1.meta.portraitFrame,
       specialType: assets.p1.meta.specialType,
+      specialName: assets.p1.meta.specialName,
+      ultimateType: assets.p1.meta.ultimateType,
+      ultimateName: assets.p1.meta.ultimateName,
+      passiveType: assets.p1.meta.passiveType,
       maxHp: assets.p1.meta.maxHp,
       speedMult: assets.p1.meta.speedMult,
       powerMult: assets.p1.meta.powerMult,
@@ -167,6 +186,7 @@ export class ArenaScene {
         charge: ["KeyC", "ShiftLeft"],
         teleport: ["KeyE"],
         guard: ["KeyF"],
+        ultimate: ["KeyG"],
       },
     });
 
@@ -175,7 +195,12 @@ export class ArenaScene {
       id: "p2",
       label: `${isCpu ? "CPU" : "P2"} ${assets.p2.meta.name}`,
       superLabel: assets.p2.meta.superLabel,
+      portraitFrame: assets.p2.meta.portraitFrame,
       specialType: assets.p2.meta.specialType,
+      specialName: assets.p2.meta.specialName,
+      ultimateType: assets.p2.meta.ultimateType,
+      ultimateName: assets.p2.meta.ultimateName,
+      passiveType: assets.p2.meta.passiveType,
       maxHp: assets.p2.meta.maxHp,
       speedMult: assets.p2.meta.speedMult,
       powerMult: assets.p2.meta.powerMult,
@@ -203,6 +228,7 @@ export class ArenaScene {
         charge: ["ShiftRight", "Numpad4", "Digit4"],
         teleport: ["KeyN", "Numpad6", "Digit6"],
         guard: ["KeyH", "Numpad7", "Digit7"],
+        ultimate: ["KeyB", "Numpad8", "Digit8"],
       },
     });
 
@@ -327,11 +353,30 @@ export class ArenaScene {
     this.shakeIntensity = Math.min(18, Math.max(this.shakeIntensity, amount));
   }
 
+  private addFloatingText(
+    x: number,
+    y: number,
+    text: string,
+    color = "#ffd43b"
+  ): void {
+    this.floatingTexts.push({
+      x,
+      y,
+      vy: -34,
+      text,
+      color,
+      timer: 0,
+      maxTimer: 0.9,
+    });
+  }
+
   getHudState(): ArenaHudState {
     const p1 = this.fighters[0];
     return {
       isFlying: p1.isFlying,
-      canTransform: !p1.isSuperSaiyan && !p1.isDead && p1.ki >= p1.maxKi,
+      canTransform:
+        (!p1.isSuperSaiyan && !p1.isDead && p1.ki >= p1.maxKi) ||
+        (p1.isSuperSaiyan && p1.canUseUltimate),
       isSuperSaiyan: p1.isSuperSaiyan,
       hasWinner: this.winnerLabel !== null,
       isTournamentNext:
@@ -402,10 +447,11 @@ export class ArenaScene {
         }))
       );
     };
-    const onMeleeHit = (x: number, y: number): void => {
+    const onMeleeHit = (x: number, y: number, dmg: number): void => {
       this.hitStopTimer = 0.045;
       this.addShake(6);
       this.sparks.push(new ImpactSpark(this.impactoSheet, x, y));
+      if (dmg > 0) this.addFloatingText(x, y - 14, `-${dmg}`, "#ffd43b");
     };
     const onSpecialEffect = (evt: SpecialEffectEvent): void => {
       const target = evt.fighter.id === "p1" ? p2 : p1;
@@ -420,7 +466,6 @@ export class ArenaScene {
           })
         );
         this.addShake(8);
-        // Destroy enemy projectiles inside shield radius
         for (const p of this.projectiles) {
           if (p.ownerId !== evt.fighter.id && Math.hypot(p.x - evt.x, p.y - evt.y) <= 78) {
             p.triggerFade();
@@ -430,13 +475,14 @@ export class ArenaScene {
           const dist = Math.hypot(target.x - evt.x, target.renderY - evt.y);
           if (dist <= 78) {
             const len = Math.max(1, dist);
-            target.takeDamage(
+            const dealt = target.takeDamage(
               evt.damage,
               ((target.x - evt.x) / len) * 320,
               ((target.renderY - evt.y) / len) * 320
             );
             this.sound.playSfx("explosion", 0.7);
             this.hitStopTimer = 0.05;
+            if (dealt > 0) this.addFloatingText(target.x, target.renderY - 16, `-${dealt}`, "#74c0fc");
           }
         }
         for (const rock of this.rocks) {
@@ -444,29 +490,142 @@ export class ArenaScene {
             this.damageRock(rock, 45);
           }
         }
-      } else if (evt.type === "death_beam") {
-        this.areaEffects.push(
-          new AreaEffect({
-            sheet: this.raioEnergeticoSheet,
+      } else if (evt.type === "guided_beam") {
+        // Balanced Freeza special: spawn a guided ground reticle steered for 1.8s
+        evt.fighter.isGuiding = true;
+        this.reticles.push(
+          new GuidedReticle({
+            ownerId: evt.fighter.id,
+            kind: "death_beam",
             x: evt.x,
             y: evt.y,
-            scale: 0.6,
-            fps: 22,
+            elevation: evt.fighter.elevation,
+            damage: evt.damage,
+            radius: 44,
+            duration: 1.8,
           })
         );
-        this.addShake(11);
-        if (!target.isDead && target.elevation === evt.fighter.elevation) {
-          const dist = Math.hypot(target.x - evt.x, target.renderY - evt.y);
-          if (dist <= 65) {
-            target.takeDamage(evt.damage, 0, -140);
-            this.sound.playSfx("explosion", 0.75);
-            this.hitStopTimer = 0.05;
-          }
+        this.addFloatingText(evt.x, evt.y - 38, "GUIE O ALVO!", "#e599f7");
+      }
+    };
+
+    const onUltimateEffect = (evt: UltimateEffectEvent): void => {
+      const caster = evt.fighter;
+      const target = caster.id === "p1" ? p2 : p1;
+      this.addFloatingText(
+        caster.x,
+        caster.renderY - 28,
+        `${caster.ultimateName.toUpperCase()}!`,
+        "#ffd43b"
+      );
+      this.addShake(10);
+
+      switch (evt.type) {
+        case "genki_dama": {
+          this.genkiOrbs.push(
+            new GenkiOrb({
+              ownerId: caster.id,
+              kind: "genki_dama",
+              x: caster.x,
+              y: caster.renderY - 44,
+              targetX: target.isDead ? caster.x + 180 : target.x,
+              targetY: target.isDead ? caster.y : target.renderY,
+              elevation: caster.elevation,
+              damage: evt.damage + 8,
+              blastRadius: 112,
+              chargeDuration: 0.75,
+              speed: 245,
+              getCasterPos: () => ({ x: caster.x, y: caster.renderY }),
+            })
+          );
+          break;
         }
-        for (const rock of this.rocks) {
-          if (evt.fighter.elevation === 0 && circleIntersectsRect(evt.x, evt.y, 55, rock)) {
-            this.damageRock(rock, 45);
+        case "supernova": {
+          caster.isGuiding = true;
+          this.reticles.push(
+            new GuidedReticle({
+              ownerId: caster.id,
+              kind: "supernova",
+              x: Math.max(48, Math.min(this.width - 48, target.x + 60)),
+              y: Math.max(64, Math.min(this.height - 48, target.renderY)),
+              elevation: caster.elevation,
+              damage: evt.damage + 6,
+              radius: 78,
+              duration: 1.8,
+            })
+          );
+          break;
+        }
+        case "final_explosion": {
+          this.areaEffects.push(
+            new AreaEffect({ sheet: this.vegetaShieldSheet, x: evt.x, y: evt.y, scale: 1.6, fps: 14 })
+          );
+          this.areaEffects.push(
+            new AreaEffect({ sheet: this.explosaoSheet, x: evt.x, y: evt.y, scale: 1.25, fps: 16 })
+          );
+          this.sound.playSfx("explosion", 0.85);
+          this.sound.playSfx("terremoto", 0.65);
+          if (!target.isDead && Math.hypot(target.x - evt.x, target.renderY - evt.y) <= 135) {
+            const dealt = target.takeDamage(evt.damage, 0, -240, true);
+            if (dealt > 0) this.addFloatingText(target.x, target.renderY - 18, `-${dealt}`, "#ff6b6b");
           }
+          for (const rock of this.rocks) {
+            if (circleIntersectsRect(evt.x, evt.y, 130, rock)) this.damageRock(rock, 90);
+          }
+          break;
+        }
+        case "taiyoken_kienzan": {
+          if (!target.isDead && Math.hypot(target.x - evt.x, target.renderY - evt.y) <= 165) {
+            target.applyStun(1.5);
+            this.addFloatingText(target.x, target.renderY - 22, "CEGO!", "#fff3bf");
+          }
+          for (const offset of [-4, 0, 4]) {
+            const d = (((evt.aimDir + offset + 32) % 32) as typeof evt.aimDir);
+            this.projectiles.push(
+              new Projectile({
+                ownerId: caster.id,
+                kind: "special",
+                sheet: caster.basicProjectileSheet,
+                x: evt.x,
+                y: evt.y,
+                dir: d,
+                elevation: caster.elevation,
+                speed: 450,
+                damage: Math.round(evt.damage * 0.48),
+                radius: 16,
+                maxAge: 2.2,
+                pierceRocks: true,
+                unblockable: true,
+              })
+            );
+          }
+          break;
+        }
+        case "makankosappo":
+        case "shin_kikoho":
+        case "super_masenko":
+        case "heat_dome":
+        default: {
+          this.beams.push(
+            new Beam({
+              ownerId: caster.id,
+              sheet: caster.beamSheet,
+              originX: evt.x,
+              originY: evt.y,
+              dir: evt.aimDir,
+              elevation: caster.elevation,
+              arenaWidth: this.width,
+              arenaHeight: this.height,
+              rocks: this.rocks,
+              damage: evt.damage,
+            })
+          );
+          if (evt.type === "heat_dome") {
+            this.areaEffects.push(
+              new AreaEffect({ sheet: this.explosaoSheet, x: evt.x, y: evt.y, scale: 0.9, fps: 18 })
+            );
+          }
+          break;
         }
       }
     };
@@ -484,7 +643,8 @@ export class ArenaScene {
       spawnBeam,
       spawnAura,
       onMeleeHit,
-      onSpecialEffect
+      onSpecialEffect,
+      onUltimateEffect
     );
     p2.update(
       dt,
@@ -499,7 +659,8 @@ export class ArenaScene {
       spawnBeam,
       spawnAura,
       onMeleeHit,
-      onSpecialEffect
+      onSpecialEffect,
+      onUltimateEffect
     );
 
     // Projectiles (with Perfect Deflect & Destructible Rocks)
@@ -517,16 +678,18 @@ export class ArenaScene {
             proj.reflect(target.id);
             this.sound.playSfx("select", 0.8);
             this.sparks.push(new ImpactSpark(this.impactoSheet, proj.x, proj.y));
+            this.addFloatingText(target.x, target.renderY - 18, "PARRY!", "#38e8ff");
             consumed = true;
             break;
           }
           const kLen = Math.max(1, Math.hypot(proj.vx, proj.vy));
-          target.takeDamage(
+          const dealt = target.takeDamage(
             proj.damage,
             (proj.vx / kLen) * 90,
             (proj.vy / kLen) * 90,
             proj.unblockable
           );
+          if (dealt > 0) this.addFloatingText(target.x, target.renderY - 14, `-${dealt}`, "#ff8787");
           proj.triggerFade();
           this.sound.playSfx("acerto", 0.65);
           this.addShake(3.5);
@@ -659,11 +822,12 @@ export class ArenaScene {
             target.elevation
           )
         ) {
-          target.takeDamage(
+          const dealt = target.takeDamage(
             beam.damage,
             beam.dirVec.dx * 220,
             beam.dirVec.dy * 220
           );
+          if (dealt > 0) this.addFloatingText(target.x, target.renderY - 18, `-${dealt}`, "#ff6b6b");
           this.sound.playSfx("explosion", 0.75);
           this.hitStopTimer = 0.05;
           this.addShake(11);
@@ -674,9 +838,115 @@ export class ArenaScene {
       }
     }
 
+    // Guided ground reticles (Freeza's balanced Death Beam & Supernova)
+    for (const ret of this.reticles) {
+      const owner = ret.ownerId === "p1" ? p1 : p2;
+      const target = ret.ownerId === "p1" ? p2 : p1;
+      let sx = 0;
+      let sy = 0;
+      let detonateNow = false;
+      if (isCpu && owner.id === "p2") {
+        if (target.x > ret.x + 8) sx += 1;
+        if (target.x < ret.x - 8) sx -= 1;
+        if (target.renderY > ret.y + 8) sy += 1;
+        if (target.renderY < ret.y - 8) sy -= 1;
+      } else {
+        if (input.isAnyDown(owner.controls.left)) sx -= 1;
+        if (input.isAnyDown(owner.controls.right)) sx += 1;
+        if (input.isAnyDown(owner.controls.up)) sy -= 1;
+        if (input.isAnyDown(owner.controls.down)) sy += 1;
+        detonateNow =
+          input.wasAnyPressed(owner.controls.special) ||
+          input.wasAnyPressed(owner.controls.ultimate);
+      }
+
+      if (ret.update(dt, sx, sy, this.width, this.height, detonateNow)) {
+        owner.isGuiding = false;
+        if (ret.kind === "supernova") {
+          this.genkiOrbs.push(
+            new GenkiOrb({
+              ownerId: owner.id,
+              kind: "supernova",
+              x: owner.x,
+              y: owner.renderY - 40,
+              targetX: ret.x,
+              targetY: ret.y,
+              elevation: ret.elevation,
+              damage: ret.damage,
+              blastRadius: ret.radius,
+              chargeDuration: 0.25,
+              speed: 320,
+            })
+          );
+        } else {
+          this.areaEffects.push(
+            new AreaEffect({
+              sheet: this.raioEnergeticoSheet,
+              x: ret.x,
+              y: ret.y,
+              scale: 0.6,
+              fps: 22,
+            })
+          );
+          this.sound.playSfx("explosion", 0.75);
+          this.addShake(10);
+          if (!target.isDead && target.elevation === ret.elevation) {
+            const dist = Math.hypot(target.x - ret.x, target.renderY - ret.y);
+            if (dist <= ret.radius + target.hitRadius) {
+              const dealt = target.takeDamage(ret.damage, 0, -140);
+              if (dealt > 0) this.addFloatingText(target.x, target.renderY - 18, `-${dealt}`, "#e599f7");
+              this.hitStopTimer = 0.05;
+            }
+          }
+          for (const rock of this.rocks) {
+            if (!rock.destroyed && ret.elevation === 0 && circleIntersectsRect(ret.x, ret.y, ret.radius, rock)) {
+              this.damageRock(rock, 45);
+            }
+          }
+        }
+      }
+    }
+
+    // Genki Dama / Supernova Orbs
+    for (const orb of this.genkiOrbs) {
+      const res = orb.update(dt, this.width, this.height);
+      const target = orb.ownerId === "p1" ? p2 : p1;
+      const hitOpp =
+        orb.isFlying &&
+        !target.isDead &&
+        Math.hypot(target.x - orb.x, target.renderY - orb.y) <=
+          orb.currentRadius + target.hitRadius;
+
+      if (res === "detonate" || hitOpp) {
+        orb.alive = false;
+        this.areaEffects.push(
+          new AreaEffect({ sheet: this.explosaoSheet, x: orb.x, y: orb.y, scale: 1.3, fps: 16 })
+        );
+        this.sound.playSfx("explosion", 0.9);
+        this.sound.playSfx("terremoto", 0.65);
+        this.addShake(16);
+        this.hitStopTimer = 0.06;
+        if (!target.isDead && Math.hypot(target.x - orb.x, target.renderY - orb.y) <= orb.blastRadius) {
+          const dealt = target.takeDamage(orb.damage, 0, -240, true);
+          if (dealt > 0) this.addFloatingText(target.x, target.renderY - 20, `-${dealt}`, "#ffd43b");
+        }
+        for (const rock of this.rocks) {
+          if (!rock.destroyed && circleIntersectsRect(orb.x, orb.y, orb.blastRadius, rock)) {
+            this.damageRock(rock, 90);
+          }
+        }
+      }
+    }
+
     for (const spark of this.sparks) spark.update(dt);
     for (const aura of this.auras) aura.update(dt);
     for (const eff of this.areaEffects) eff.update(dt);
+    for (let i = this.floatingTexts.length - 1; i >= 0; i -= 1) {
+      const ft = this.floatingTexts[i];
+      ft.timer += dt;
+      ft.y += ft.vy * dt;
+      if (ft.timer >= ft.maxTimer) this.floatingTexts.splice(i, 1);
+    }
 
     for (let i = this.projectiles.length - 1; i >= 0; i -= 1) {
       if (!this.projectiles[i].alive) this.projectiles.splice(i, 1);
@@ -692,6 +962,12 @@ export class ArenaScene {
     }
     for (let i = this.areaEffects.length - 1; i >= 0; i -= 1) {
       if (!this.areaEffects[i].alive) this.areaEffects.splice(i, 1);
+    }
+    for (let i = this.genkiOrbs.length - 1; i >= 0; i -= 1) {
+      if (!this.genkiOrbs[i].alive) this.genkiOrbs.splice(i, 1);
+    }
+    for (let i = this.reticles.length - 1; i >= 0; i -= 1) {
+      if (!this.reticles[i].alive) this.reticles.splice(i, 1);
     }
 
     if (!this.winnerLabel) {
@@ -819,9 +1095,24 @@ export class ArenaScene {
       if (proj.elevation === 1) proj.render(ctx, this.debug);
     }
 
+    for (const ret of this.reticles) ret.render(ctx);
     for (const eff of this.areaEffects) eff.render(ctx);
+    for (const orb of this.genkiOrbs) orb.render(ctx);
     for (const aura of this.auras) aura.render(ctx);
     for (const spark of this.sparks) spark.render(ctx);
+
+    for (const ft of this.floatingTexts) {
+      const alpha = Math.max(0, 1 - ft.timer / ft.maxTimer);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "bold 13px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#000";
+      ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
 
     ctx.restore();
 
@@ -847,12 +1138,16 @@ export class ArenaScene {
 
   private renderHud(ctx: CanvasRenderingContext2D): void {
     ctx.save();
-    ctx.fillStyle = "rgba(8, 11, 18, 0.72)";
-    ctx.fillRect(12, 10, 290, 38);
-    ctx.fillRect(this.width - 302, 10, 290, 38);
+    ctx.fillStyle = "rgba(8, 11, 18, 0.78)";
+    ctx.fillRect(10, 8, 336, 48);
+    ctx.fillRect(this.width - 346, 8, 336, 48);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.12)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(10.5, 8.5, 335, 47);
+    ctx.strokeRect(this.width - 345.5, 8.5, 335, 47);
 
-    this.drawFighterBar(ctx, this.fighters[0], 20, 16, false);
-    this.drawFighterBar(ctx, this.fighters[1], this.width - 294, 16, true);
+    this.drawFighterBar(ctx, this.fighters[0], 16, 13, false);
+    this.drawFighterBar(ctx, this.fighters[1], this.width - 340, 13, true);
 
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "center";
@@ -937,38 +1232,63 @@ export class ArenaScene {
     y: number,
     alignRight: boolean
   ): void {
-    const barW = 274;
+    const portW = 36;
+    const portH = 38;
+    const portX = alignRight ? x + 324 - portW : x;
+    const barX = alignRight ? x : x + portW + 8;
+    const barW = 280;
+
+    // Portrait box
+    ctx.fillStyle = "#121826";
+    ctx.fillRect(portX, y, portW, portH);
+    const pFrame = this.portraitsSheet.data.frames[fighter.portraitFrame];
+    if (pFrame) {
+      drawSpriteFrame(
+        ctx,
+        this.portraitsSheet,
+        fighter.portraitFrame,
+        portX + portW / 2 + (pFrame.hot_spot[0] - pFrame.w / 2) * 0.45,
+        y + 3 + pFrame.hot_spot[1] * 0.45,
+        0.45
+      );
+    }
+    ctx.strokeStyle = fighter.isSuperSaiyan ? "#ffd43b" : fighter.accentColor;
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(portX + 0.5, y + 0.5, portW - 1, portH - 1);
+
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.fillStyle = fighter.isSuperSaiyan ? "#ffe047" : fighter.accentColor;
     ctx.textAlign = alignRight ? "right" : "left";
-    const ssjTag = fighter.isSuperSaiyan
+    const statusTag = fighter.isSuperSaiyan
       ? ` [${fighter.superLabel}]`
       : fighter.ki >= fighter.maxKi
         ? " [KI MAX]"
-        : "";
+        : fighter.canUseUltimate
+          ? " [ULT]"
+          : "";
     const nvLabel = fighter.elevation === 1 ? "NV 1" : "NV 0";
     ctx.fillText(
-      `${fighter.label}${ssjTag} · ${nvLabel}`,
-      alignRight ? x + barW : x,
-      y + 8
+      `${fighter.label}${statusTag} · ${nvLabel}`,
+      alignRight ? barX + barW : barX,
+      y + 10
     );
 
     const hpRatio = fighter.hp / fighter.maxHp;
     ctx.fillStyle = "#222938";
-    ctx.fillRect(x, y + 12, barW, 8);
+    ctx.fillRect(barX, y + 15, barW, 9);
     ctx.fillStyle = hpRatio > 0.35 ? "#38d399" : "#ff5c5c";
     const hpW = Math.round(barW * hpRatio);
-    ctx.fillRect(alignRight ? x + barW - hpW : x, y + 12, hpW, 8);
+    ctx.fillRect(alignRight ? barX + barW - hpW : barX, y + 15, hpW, 9);
 
     const kiRatio = fighter.ki / fighter.maxKi;
     ctx.fillStyle = "#19202d";
-    ctx.fillRect(x, y + 22, barW, 5);
+    ctx.fillRect(barX, y + 27, barW, 6);
     ctx.fillStyle = fighter.isSuperSaiyan
       ? "#ffd43b"
-      : fighter.ki >= fighter.maxKi
-        ? "#69db7c"
+      : fighter.canUseUltimate
+        ? "#ffa94d"
         : "#38bdf8";
     const kiW = Math.round(barW * kiRatio);
-    ctx.fillRect(alignRight ? x + barW - kiW : x, y + 22, kiW, 5);
+    ctx.fillRect(alignRight ? barX + barW - kiW : barX, y + 27, kiW, 6);
   }
 }

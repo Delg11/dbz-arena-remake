@@ -70,6 +70,26 @@ export type SpecialType =
   | "shield"
   | "death_beam";
 
+export type UltimateType =
+  | "genki_dama"
+  | "super_masenko"
+  | "taiyoken_kienzan"
+  | "makankosappo"
+  | "shin_kikoho"
+  | "heat_dome"
+  | "final_explosion"
+  | "supernova";
+
+export type PassiveType =
+  | "zenkai"
+  | "rage"
+  | "fast_ki"
+  | "regen"
+  | "martial"
+  | "agile_tp"
+  | "pride"
+  | "tyrant";
+
 export interface FighterRosterEntry {
   id: string;
   name: string;
@@ -82,6 +102,11 @@ export interface FighterRosterEntry {
   voiceKey: string;
   accentColor: string;
   specialType: SpecialType;
+  specialName: string;
+  ultimateType: UltimateType;
+  ultimateName: string;
+  passiveType: PassiveType;
+  passiveLabel: string;
   maxHp: number;
   speedMult: number;
   powerMult: number;

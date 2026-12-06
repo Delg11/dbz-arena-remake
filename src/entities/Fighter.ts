@@ -1,4 +1,10 @@
-import type { FrameMeta, LoadedSpriteSheet, SpecialType } from "../assets/types";
+import type {
+  FrameMeta,
+  LoadedSpriteSheet,
+  PassiveType,
+  SpecialType,
+  UltimateType,
+} from "../assets/types";
 import {
   dir8ToVector,
   isPointOnAnyRock,
@@ -33,13 +39,19 @@ export interface FighterControls {
   charge: readonly string[];
   teleport: readonly string[];
   guard: readonly string[];
+  ultimate: readonly string[];
 }
 
 export interface FighterConfig {
   id: string;
   label: string;
   superLabel: string;
+  portraitFrame: string;
   specialType: SpecialType;
+  specialName: string;
+  ultimateType: UltimateType;
+  ultimateName: string;
+  passiveType: PassiveType;
   maxHp: number;
   speedMult: number;
   powerMult: number;
@@ -63,16 +75,27 @@ type FighterState =
   | "fly"
   | "attack"
   | "special"
+  | "ultimate"
   | "transform"
   | "charge"
   | "guard"
+  | "stun"
   | "ko";
 
 export interface SpecialEffectEvent {
-  type: "shield" | "death_beam";
+  type: "shield" | "guided_beam";
   fighter: Fighter;
   x: number;
   y: number;
+  damage: number;
+}
+
+export interface UltimateEffectEvent {
+  type: UltimateType;
+  fighter: Fighter;
+  x: number;
+  y: number;
+  aimDir: Dir8;
   damage: number;
 }
 
@@ -80,7 +103,12 @@ export class Fighter {
   readonly id: string;
   readonly label: string;
   readonly superLabel: string;
+  readonly portraitFrame: string;
   readonly specialType: SpecialType;
+  readonly specialName: string;
+  readonly ultimateType: UltimateType;
+  readonly ultimateName: string;
+  readonly passiveType: PassiveType;
   readonly maxHp: number;
   readonly speedMult: number;
   readonly powerMult: number;
@@ -107,6 +135,7 @@ export class Fighter {
   isCharging = false;
   isGuarding = false;
   isDead = false;
+  isGuiding = false;
 
   hp: number;
   ki = 40;
@@ -119,12 +148,14 @@ export class Fighter {
   private stateTimer = 0;
   private basicCooldown = 0;
   private specialCooldown = 0;
+  private ultimateCooldown = 0;
   private teleportCooldown = 0;
   private transformCooldown = 0;
   private flySfxCooldown = 0;
   private chargeSfxCooldown = 0;
   private chargeAnimTimer = 0;
   private guardElapsed = 0;
+  private stunTimer = 0;
   private hitFlashTimer = 0;
   private visualHeight = 0;
   private jumpZ = 0;
@@ -139,7 +170,12 @@ export class Fighter {
     this.id = config.id;
     this.label = config.label;
     this.superLabel = config.superLabel;
+    this.portraitFrame = config.portraitFrame;
     this.specialType = config.specialType;
+    this.specialName = config.specialName;
+    this.ultimateType = config.ultimateType;
+    this.ultimateName = config.ultimateName;
+    this.passiveType = config.passiveType;
     this.maxHp = config.maxHp;
     this.hp = config.maxHp;
     this.speedMult = config.speedMult;
@@ -171,6 +207,35 @@ export class Fighter {
     return this.isGuarding && this.guardElapsed <= 0.18;
   }
 
+  get canUseUltimate(): boolean {
+    return !this.isDead && this.ki >= 75 && this.ultimateCooldown <= 0;
+  }
+
+  get isStunned(): boolean {
+    return this.stunTimer > 0;
+  }
+
+  get effectivePowerMult(): number {
+    let mult = this.powerMult * (this.isSuperSaiyan ? 1.45 : 1);
+    if (this.passiveType === "zenkai" && this.hp < this.maxHp * 0.5) {
+      mult *= 1.15;
+    }
+    if (this.passiveType === "rage" && this.hp < this.maxHp * 0.4) {
+      mult *= 1.28;
+    }
+    return mult;
+  }
+
+  applyStun(duration: number): void {
+    if (this.isDead) return;
+    this.stunTimer = Math.max(this.stunTimer, duration);
+    this.isCharging = false;
+    this.isGuarding = false;
+    this.isGuiding = false;
+    this.state = "stun";
+    this.setAnim("Stopped");
+  }
+
   get renderY(): number {
     const h = this.visualHeight;
     const smooth = h * h * (3 - 2 * h);
@@ -178,12 +243,13 @@ export class Fighter {
   }
 
   applyKnockback(vx: number, vy: number): void {
-    this.knockVx += vx;
-    this.knockVy += vy;
+    const kbMult = this.passiveType === "tyrant" ? 0.65 : 1;
+    this.knockVx += vx * kbMult;
+    this.knockVy += vy * kbMult;
   }
 
-  takeDamage(amount: number, knockX = 0, knockY = 0, unblockable = false): void {
-    if (this.isDead) return;
+  takeDamage(amount: number, knockX = 0, knockY = 0, unblockable = false): number {
+    if (this.isDead) return 0;
     const mitigated =
       this.isGuarding && !unblockable ? Math.max(1, Math.round(amount * 0.3)) : amount;
     const knockScale = this.isGuarding && !unblockable ? 0.35 : 1;
@@ -198,6 +264,8 @@ export class Fighter {
       this.isGuarding = false;
       this.isFlying = false;
       this.isSuperSaiyan = false;
+      this.isGuiding = false;
+      this.stunTimer = 0;
       this.state = "ko";
       this.setAnim(
         this.activeSheet.data.animations["Disappearing"]
@@ -205,6 +273,7 @@ export class Fighter {
           : "Stopped"
       );
     }
+    return mitigated;
   }
 
   private setAnim(name: string): void {
@@ -245,8 +314,9 @@ export class Fighter {
     spawnProjectile: (proj: Projectile) => void,
     spawnBeam: (beam: Beam) => void,
     spawnAura: (fighter: Fighter) => void,
-    onMeleeHit: (x: number, y: number) => void,
-    onSpecialEffect: (evt: SpecialEffectEvent) => void
+    onMeleeHit: (x: number, y: number, dmg: number) => void,
+    onSpecialEffect: (evt: SpecialEffectEvent) => void,
+    onUltimateEffect: (evt: UltimateEffectEvent) => void
   ): void {
     this.hitFlashTimer = Math.max(0, this.hitFlashTimer - dt);
     if (this.afterimage) {
@@ -275,10 +345,24 @@ export class Fighter {
 
     this.basicCooldown = Math.max(0, this.basicCooldown - dt);
     this.specialCooldown = Math.max(0, this.specialCooldown - dt);
+    this.ultimateCooldown = Math.max(0, this.ultimateCooldown - dt);
     this.teleportCooldown = Math.max(0, this.teleportCooldown - dt);
     this.transformCooldown = Math.max(0, this.transformCooldown - dt);
     this.flySfxCooldown = Math.max(0, this.flySfxCooldown - dt);
     this.chargeSfxCooldown = Math.max(0, this.chargeSfxCooldown - dt);
+
+    if (this.passiveType === "regen" && this.hp < this.maxHp) {
+      this.hp = Math.min(this.maxHp, this.hp + 2.2 * dt);
+    }
+
+    if (this.stunTimer > 0) {
+      this.stunTimer = Math.max(0, this.stunTimer - dt);
+      if (this.stunTimer === 0 && this.state === "stun") {
+        this.state = "idle";
+      }
+      this.advanceAnimation(dt);
+      return;
+    }
 
     const wasFlying = this.isFlying;
     const prevElevation = this.elevation;
@@ -334,6 +418,7 @@ export class Fighter {
     if (
       this.state === "attack" ||
       this.state === "special" ||
+      this.state === "ultimate" ||
       this.state === "transform"
     ) {
       this.stateTimer -= dt;
@@ -359,8 +444,10 @@ export class Fighter {
     }
 
     if (
+      !this.isGuiding &&
       this.state !== "attack" &&
       this.state !== "special" &&
+      this.state !== "ultimate" &&
       this.state !== "transform"
     ) {
       if (
@@ -379,7 +466,7 @@ export class Fighter {
           };
         }
         this.ki -= 15;
-        this.teleportCooldown = 0.85;
+        this.teleportCooldown = this.passiveType === "agile_tp" ? 0.5 : 0.85;
         const oppVec = dir8ToVector(opponent.aimDir);
         this.x = Math.max(
           28,
@@ -402,8 +489,33 @@ export class Fighter {
         sound.playSfx("pulo", 0.7);
       }
 
-      // Transformation restriction: requires FULL Ki (100) and no cooldown; drains Ki while active
-      if (input.wasAnyPressed(this.controls.transform)) {
+      // Super Special (Ultimate): dedicated Ultimate button OR pressing Transform while already SSJ
+      const wantsUltimate =
+        input.wasAnyPressed(this.controls.ultimate) ||
+        (this.isSuperSaiyan &&
+          input.wasAnyPressed(this.controls.transform) &&
+          this.canUseUltimate);
+
+      if (wantsUltimate && this.canUseUltimate) {
+        this.ki -= 75;
+        this.ultimateCooldown = 5.0;
+        this.state = "ultimate";
+        this.stateTimer = 0.75;
+        this.setAnim(
+          this.activeSheet.data.animations["User_1"] ? "User_1" : "Jumping"
+        );
+        sound.playSfx(this.specialVoiceSfx, 0.85);
+        sound.playSfx("aura", 0.75);
+        const prideBonus = this.passiveType === "pride" ? 1.12 : 1;
+        onUltimateEffect({
+          type: this.ultimateType,
+          fighter: this,
+          x: this.x,
+          y: this.renderY,
+          aimDir: this.aimDir,
+          damage: Math.round(42 * this.effectivePowerMult * prideBonus),
+        });
+      } else if (input.wasAnyPressed(this.controls.transform)) {
         if (
           !this.isSuperSaiyan &&
           this.ki >= this.maxKi &&
@@ -423,7 +535,7 @@ export class Fighter {
         }
       }
 
-      if (this.state !== "transform") {
+      if (this.state !== "transform" && this.state !== "ultimate") {
         if (
           input.wasAnyPressed(this.controls.jump) &&
           !this.isJumping &&
@@ -463,7 +575,8 @@ export class Fighter {
           this.isCharging = true;
           this.state = "charge";
           this.setAnim("Stopped");
-          this.ki = Math.min(this.maxKi, this.ki + 55 * dt);
+          const chargeRate = this.passiveType === "fast_ki" ? 77 : 55;
+          this.ki = Math.min(this.maxKi, this.ki + chargeRate * dt);
           this.chargeAnimTimer += dt;
           if (this.chargeSfxCooldown <= 0) {
             sound.playSfx("aura", 0.6);
@@ -479,8 +592,10 @@ export class Fighter {
 
           const len = Math.hypot(mx, my);
           const ssjMult = this.isSuperSaiyan ? 1.25 : 1;
+          const rageSpeed =
+            this.passiveType === "rage" && this.hp < this.maxHp * 0.4 ? 1.14 : 1;
           const baseSpeed = this.isFlying ? 235 : 135;
-          const speed = baseSpeed * this.speedMult * ssjMult;
+          const speed = baseSpeed * this.speedMult * ssjMult * rageSpeed;
           this.x += (mx / len) * speed * dt;
           this.y += (my / len) * speed * dt;
 
@@ -540,12 +655,18 @@ export class Fighter {
             const kLen = Math.max(1, distToOpp);
             const kx = ((opponent.x - this.x) / kLen) * 260;
             const ky = ((opponent.y - this.y) / kLen) * 260;
-            const dmg = Math.round((this.isSuperSaiyan ? 18 : 12) * this.powerMult);
-            opponent.takeDamage(dmg, kx, ky);
+            const martialMult = this.passiveType === "martial" ? 1.25 : 1;
+            const dmg = Math.round(
+              (this.isSuperSaiyan ? 18 : 12) *
+                this.effectivePowerMult *
+                martialMult
+            );
+            const dealt = opponent.takeDamage(dmg, kx, ky);
             sound.playSfx("damage", 0.75);
             onMeleeHit(
               (this.x + opponent.x) / 2,
-              (this.renderY + opponent.renderY) / 2
+              (this.renderY + opponent.renderY) / 2,
+              dealt
             );
           } else if (this.ki >= 8) {
             this.ki -= 8;
@@ -625,7 +746,8 @@ export class Fighter {
       x: basePt.x + aimVec.dx * forwardPad,
       y: basePt.y + aimVec.dy * forwardPad,
     };
-    const dmgMult = this.powerMult * (this.isSuperSaiyan ? 1.45 : 1);
+    const dmgMult = this.effectivePowerMult;
+    const specialPrideMult = this.passiveType === "pride" ? 1.12 : 1;
 
     if (kind === "basic") {
       sound.playSfx("tiro", 0.55);
@@ -649,6 +771,7 @@ export class Fighter {
 
     sound.playSfx(this.specialVoiceSfx, 0.72);
     sound.playSfx("flash", 0.7);
+    const spMult = dmgMult * specialPrideMult;
 
     switch (this.specialType) {
       case "shield": {
@@ -657,19 +780,19 @@ export class Fighter {
           fighter: this,
           x: this.x,
           y: ry,
-          damage: Math.round(26 * dmgMult),
+          damage: Math.round(26 * spMult),
         });
         break;
       }
       case "death_beam": {
-        const tx = opponent.isDead ? this.x + aimVec.dx * 160 : opponent.x;
+        const tx = opponent.isDead ? this.x + aimVec.dx * 160 : opponent.x + 52;
         const ty = opponent.isDead ? ry + aimVec.dy * 160 : opponent.renderY;
         onSpecialEffect({
-          type: "death_beam",
+          type: "guided_beam",
           fighter: this,
-          x: tx,
-          y: ty,
-          damage: Math.round(28 * dmgMult),
+          x: Math.max(40, Math.min(arenaWidth - 40, tx)),
+          y: Math.max(64, Math.min(arenaHeight - 40, ty)),
+          damage: Math.round(24 * spMult),
         });
         break;
       }
@@ -690,7 +813,7 @@ export class Fighter {
               dir: d,
               elevation: this.elevation,
               speed: 250,
-              damage: Math.round(11 * dmgMult),
+              damage: Math.round(11 * spMult),
               radius: 12,
               maxAge: 3.0,
               homingTarget: opponent,
@@ -710,7 +833,7 @@ export class Fighter {
             dir: this.aimDir,
             elevation: this.elevation,
             speed: 440,
-            damage: Math.round(28 * dmgMult),
+            damage: Math.round(28 * spMult),
             radius: 16,
             maxAge: 2.2,
             pierceRocks: true,
@@ -732,7 +855,7 @@ export class Fighter {
             arenaWidth,
             arenaHeight,
             rocks,
-            damage: Math.round(32 * dmgMult),
+            damage: Math.round(32 * spMult),
           })
         );
         break;
@@ -752,7 +875,7 @@ export class Fighter {
             arenaWidth,
             arenaHeight,
             rocks,
-            damage: Math.round(25 * dmgMult),
+            damage: Math.round(25 * spMult),
           })
         );
         break;

@@ -249,25 +249,85 @@ export class SelectScene {
     const p1 = this.roster.fighters[this.p1Index];
     const p2 = this.roster.fighters[this.p2Index];
 
+    const drawCard = (
+      f: typeof p1,
+      x: number,
+      y: number,
+      w: number,
+      tag: string,
+      color: string
+    ): void => {
+      ctx.fillStyle = "rgba(14, 20, 34, 0.92)";
+      ctx.fillRect(x, y, w, 118);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, 118);
+
+      ctx.textAlign = "left";
+      ctx.fillStyle = color;
+      ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.fillText(`${tag}: ${f.name}`, x + 12, y + 22);
+
+      // Mini stat bars (HP / VEL / POD)
+      const stats: Array<[string, number, string]> = [
+        ["HP", (f.maxHp - 85) / 35, "#38d399"],
+        ["VEL", (f.speedMult - 0.9) / 0.22, "#38bdf8"],
+        ["POD", (f.powerMult - 0.95) / 0.2, "#ffd43b"],
+      ];
+      stats.forEach(([lbl, ratio, col], idx) => {
+        const bx = x + 12 + idx * 124;
+        const by = y + 32;
+        ctx.fillStyle = "#8b949e";
+        ctx.font = "10px ui-monospace, monospace";
+        ctx.fillText(lbl, bx, by + 8);
+        ctx.fillStyle = "#1e2738";
+        ctx.fillRect(bx + 26, by + 1, 86, 7);
+        ctx.fillStyle = col;
+        ctx.fillRect(
+          bx + 26,
+          by + 1,
+          Math.max(8, Math.min(86, Math.round(86 * ratio))),
+          7
+        );
+      });
+
+      ctx.fillStyle = "#c9d1d9";
+      ctx.font = "11px ui-monospace, monospace";
+      ctx.fillText(`Passiva: ${f.passiveLabel}`, x + 12, y + 64);
+      ctx.fillStyle = "#74c0fc";
+      ctx.fillText(`Especial: ${f.specialName}`, x + 12, y + 84);
+      ctx.fillStyle = "#ffd43b";
+      ctx.fillText(`Super Esp: ${f.ultimateName}`, x + 12, y + 104);
+    };
+
+    drawCard(p1, 102, 502, 390, "P1", "#ff9f1c");
+    if (this.mode === "tournament") {
+      ctx.fillStyle = "rgba(14, 20, 34, 0.92)";
+      ctx.fillRect(532, 502, 390, 118);
+      ctx.strokeStyle = "#4cc9f0";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(532, 502, 390, 118);
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#4cc9f0";
+      ctx.font = "bold 16px system-ui, sans-serif";
+      ctx.fillText("MODO TORNEIO (7 LUTAS)", 727, 536);
+      ctx.fillStyle = "#c9d1d9";
+      ctx.font = "12px ui-monospace, monospace";
+      ctx.fillText("Enfrente todos os guerreiros em sequencia", 727, 566);
+      ctx.fillStyle = "#e599f7";
+      ctx.fillText("Chefe Final: Freeza (Supernova)", 727, 592);
+    } else {
+      drawCard(
+        p2,
+        532,
+        502,
+        390,
+        this.mode === "1p" ? "CPU" : "P2",
+        "#4cc9f0"
+      );
+    }
+
     ctx.textAlign = "center";
-    ctx.fillStyle = "#ff9f1c";
-    ctx.font = "bold 19px system-ui, sans-serif";
-    ctx.fillText(`P1: ${p1.name} (HP ${p1.maxHp})`, this.width / 2 - 200, 550);
-
-    ctx.fillStyle = "#e6edf3";
-    ctx.font = "bold 22px system-ui, sans-serif";
-    ctx.fillText("VS", this.width / 2, 550);
-
-    ctx.fillStyle = "#4cc9f0";
-    ctx.font = "bold 19px system-ui, sans-serif";
-    ctx.fillText(
-      this.mode === "tournament"
-        ? "CHAVE TORNEIO (7 Lutas -> Freeza)"
-        : `${this.mode === "1p" ? "CPU" : "P2"}: ${p2.name} (HP ${p2.maxHp})`,
-      this.width / 2 + 200,
-      550
-    );
-
     ctx.fillStyle = this.starting ? "#ffd43b" : "#38d399";
     ctx.font = "bold 18px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.fillText(
@@ -275,7 +335,7 @@ export class SelectScene {
         ? "CARREGANDO ARENA..."
         : "ENTER / ESPACO / START (Gamepad) para Lutar!",
       this.width / 2,
-      618
+      658
     );
 
     ctx.fillStyle = "#8b949e";
@@ -283,7 +343,7 @@ export class SelectScene {
     ctx.fillText(
       "P1: WASD | P2: Setas | Tab: Modo | Q/E: Arena | M: Som | Suporte a 1-2 Gamepads USB/BT",
       this.width / 2,
-      658
+      692
     );
 
     ctx.restore();

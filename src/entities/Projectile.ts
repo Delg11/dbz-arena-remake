@@ -353,3 +353,263 @@ export class AreaEffect {
     }
   }
 }
+
+export class GenkiOrb {
+  readonly ownerId: string;
+  readonly kind: "genki_dama" | "supernova";
+  readonly damage: number;
+  readonly blastRadius: number;
+  readonly elevation: Elevation;
+
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  alive = true;
+
+  private phase: "charge" | "fly" = "charge";
+  private chargeElapsed = 0;
+  private readonly chargeDuration: number;
+  private readonly speed: number;
+  private radius = 10;
+  private readonly maxRadius: number;
+  private pulse = 0;
+  private readonly getCasterPos?: () => { x: number; y: number };
+
+  constructor(params: {
+    ownerId: string;
+    kind: "genki_dama" | "supernova";
+    x: number;
+    y: number;
+    targetX: number;
+    targetY: number;
+    elevation: Elevation;
+    damage: number;
+    blastRadius?: number;
+    chargeDuration?: number;
+    speed?: number;
+    maxRadius?: number;
+    getCasterPos?: () => { x: number; y: number };
+  }) {
+    this.ownerId = params.ownerId;
+    this.kind = params.kind;
+    this.x = params.x;
+    this.y = params.y;
+    this.targetX = params.targetX;
+    this.targetY = params.targetY;
+    this.elevation = params.elevation;
+    this.damage = params.damage;
+    this.blastRadius = params.blastRadius ?? 108;
+    this.chargeDuration = params.chargeDuration ?? 0.75;
+    this.speed = params.speed ?? 235;
+    this.maxRadius = params.maxRadius ?? 42;
+    this.getCasterPos = params.getCasterPos;
+  }
+
+  get currentRadius(): number {
+    return this.radius;
+  }
+
+  get isFlying(): boolean {
+    return this.phase === "fly";
+  }
+
+  update(dt: number, arenaWidth: number, arenaHeight: number): "none" | "detonate" {
+    if (!this.alive) return "none";
+    this.pulse += dt * 12;
+
+    if (this.phase === "charge") {
+      this.chargeElapsed += dt;
+      if (this.getCasterPos) {
+        const pos = this.getCasterPos();
+        this.x = pos.x;
+        this.y = pos.y - 44;
+      }
+      const p = Math.min(1, this.chargeElapsed / this.chargeDuration);
+      this.radius = 10 + (this.maxRadius - 10) * p;
+      if (p >= 1) {
+        this.phase = "fly";
+      }
+      return "none";
+    }
+
+    const dx = this.targetX - this.x;
+    const dy = this.targetY - this.y;
+    const dist = Math.hypot(dx, dy);
+    const step = this.speed * dt;
+    if (dist <= step + 8) {
+      this.x = this.targetX;
+      this.y = this.targetY;
+      this.alive = false;
+      return "detonate";
+    }
+    this.x += (dx / dist) * step;
+    this.y += (dy / dist) * step;
+
+    if (
+      this.x < -80 ||
+      this.x > arenaWidth + 80 ||
+      this.y < -80 ||
+      this.y > arenaHeight + 80
+    ) {
+      this.alive = false;
+      return "detonate";
+    }
+    return "none";
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    if (!this.alive) return;
+    const r = this.radius + Math.sin(this.pulse) * 2.5;
+    const isGenki = this.kind === "genki_dama";
+    const outerColor = isGenki ? "rgba(56, 189, 248, 0.35)" : "rgba(255, 107, 53, 0.38)";
+    const midColor = isGenki ? "rgba(125, 211, 252, 0.78)" : "rgba(255, 169, 77, 0.82)";
+    const coreColor = isGenki ? "#f0f9ff" : "#fff4e6";
+
+    ctx.save();
+    ctx.fillStyle = outerColor;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, r * 1.32, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = midColor;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = coreColor;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, r * 0.62, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = isGenki ? "#e0f2fe" : "#ffd8a8";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 4; i += 1) {
+      const ang = this.pulse * 0.45 + (i * Math.PI) / 2;
+      const sx = this.x + Math.cos(ang) * (r * 1.15);
+      const sy = this.y + Math.sin(ang) * (r * 1.15);
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+export class GuidedReticle {
+  readonly ownerId: string;
+  readonly kind: "death_beam" | "supernova";
+  readonly damage: number;
+  readonly radius: number;
+  readonly elevation: Elevation;
+  readonly duration: number;
+
+  x: number;
+  y: number;
+  elapsed = 0;
+  alive = true;
+
+  private readonly speed = 215;
+
+  constructor(params: {
+    ownerId: string;
+    kind: "death_beam" | "supernova";
+    x: number;
+    y: number;
+    elevation: Elevation;
+    damage: number;
+    radius: number;
+    duration?: number;
+  }) {
+    this.ownerId = params.ownerId;
+    this.kind = params.kind;
+    this.x = params.x;
+    this.y = params.y;
+    this.elevation = params.elevation;
+    this.damage = params.damage;
+    this.radius = params.radius;
+    this.duration = params.duration ?? 1.8;
+  }
+
+  get progress(): number {
+    return Math.min(1, this.elapsed / this.duration);
+  }
+
+  update(
+    dt: number,
+    steerX: number,
+    steerY: number,
+    arenaWidth: number,
+    arenaHeight: number,
+    triggerNow: boolean
+  ): boolean {
+    if (!this.alive) return false;
+    this.elapsed += dt;
+
+    if (steerX !== 0 || steerY !== 0) {
+      const len = Math.hypot(steerX, steerY) || 1;
+      this.x += (steerX / len) * this.speed * dt;
+      this.y += (steerY / len) * this.speed * dt;
+      this.x = Math.max(24, Math.min(arenaWidth - 24, this.x));
+      this.y = Math.max(56, Math.min(arenaHeight - 24, this.y));
+    }
+
+    if (this.elapsed >= this.duration || (triggerNow && this.elapsed >= 0.35)) {
+      this.alive = false;
+      return true;
+    }
+    return false;
+  }
+
+  render(ctx: CanvasRenderingContext2D): void {
+    if (!this.alive) return;
+    const p = this.progress;
+    const isSuper = this.kind === "supernova";
+    const color = isSuper ? "#ff922b" : "#e599f7";
+    const fill = isSuper ? "rgba(255, 107, 53, 0.22)" : "rgba(229, 153, 247, 0.2)";
+
+    ctx.save();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outer shrinking ring showing exact blast area
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const innerR = Math.max(4, this.radius * (1 - p));
+    ctx.strokeStyle = "#ffd43b";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, innerR, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - p));
+    ctx.stroke();
+
+    // Crosshair
+    ctx.beginPath();
+    ctx.moveTo(this.x - 10, this.y);
+    ctx.lineTo(this.x + 10, this.y);
+    ctx.moveTo(this.x, this.y - 10);
+    ctx.lineTo(this.x, this.y + 10);
+    ctx.stroke();
+
+    ctx.font = "bold 11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#fff";
+    ctx.fillText(isSuper ? "SUPERNOVA" : "ALVO GUIADO", this.x, this.y - this.radius - 6);
+    ctx.restore();
+  }
+}
+
+export interface FloatingText {
+  x: number;
+  y: number;
+  vy: number;
+  text: string;
+  color: string;
+  timer: number;
+  maxTimer: number;
+}
