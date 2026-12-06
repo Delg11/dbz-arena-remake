@@ -8,12 +8,14 @@ import {
   circleIntersectsRect,
   type RockRect,
 } from "../engine/Collision";
-import type { Input } from "../engine/Input";
+import type { Input, InputReader } from "../engine/Input";
 import type { SoundManager } from "../engine/SoundManager";
+import type { NetArenaSnapshot } from "../net/PeerManager";
 import { drawSpriteFrame } from "../engine/SpriteRenderer";
 import { Beam } from "../entities/Beam";
 import {
   Fighter,
+  type FighterControls,
   type SpecialEffectEvent,
   type UltimateEffectEvent,
 } from "../entities/Fighter";
@@ -60,6 +62,8 @@ export interface SceneAssets {
   tiroFalsoPiccolo: LoadedSpriteSheet;
   sound: SoundManager;
   mode: GameMode;
+  remoteP2Input?: InputReader;
+  onlineRole?: "host" | "guest";
   tournamentStage?: number;
   tournamentTotal?: number;
   aiDifficulty?: number;
@@ -84,6 +88,8 @@ interface BeamClash {
   y: number;
   balance: number;
   sparkTimer: number;
+  elapsed: number;
+  maxDuration: number;
 }
 
 export class ArenaScene {
@@ -109,6 +115,8 @@ export class ArenaScene {
   private readonly tiroFalsoPiccoloSheet: LoadedSpriteSheet;
   private readonly sound: SoundManager;
   private readonly mode: GameMode;
+  private readonly remoteP2Input?: InputReader;
+  private readonly onlineRole?: "host" | "guest";
   private readonly ai: AIController;
   private readonly tournamentStage?: number;
   private readonly tournamentTotal?: number;
@@ -118,6 +126,8 @@ export class ArenaScene {
 
   private debug = false;
   private clash: BeamClash | null = null;
+  private clashHud: { balance: number; remainingRatio: number } | null = null;
+  private latestNetSnap: NetArenaSnapshot | null = null;
   private winnerId: "p1" | "p2" | null = null;
   private winnerLabel: string | null = null;
   private hitStopTimer = 0;
@@ -140,6 +150,8 @@ export class ArenaScene {
     this.tiroFalsoPiccoloSheet = assets.tiroFalsoPiccolo;
     this.sound = assets.sound;
     this.mode = assets.mode;
+    this.remoteP2Input = assets.remoteP2Input;
+    this.onlineRole = assets.onlineRole;
     this.ai = new AIController(assets.aiDifficulty ?? 1.0);
     this.tournamentStage = assets.tournamentStage;
     this.tournamentTotal = assets.tournamentTotal;
@@ -190,10 +202,17 @@ export class ArenaScene {
       },
     });
 
-    const isCpu = this.mode === "1p" || this.mode === "tournament";
+    const isCpu = !this.remoteP2Input && (this.mode === "1p" || this.mode === "tournament");
+    const p2Tag = this.onlineRole
+      ? this.onlineRole === "guest"
+        ? "P2 (VOCE)"
+        : "P2 (ONLINE)"
+      : isCpu
+        ? "CPU"
+        : "P2";
     const p2 = new Fighter({
       id: "p2",
-      label: `${isCpu ? "CPU" : "P2"} ${assets.p2.meta.name}`,
+      label: `${p2Tag} ${assets.p2.meta.name}`,
       superLabel: assets.p2.meta.superLabel,
       portraitFrame: assets.p2.meta.portraitFrame,
       specialType: assets.p2.meta.specialType,
@@ -370,14 +389,21 @@ export class ArenaScene {
     });
   }
 
+  getLocalControls(): FighterControls {
+    return this.fighters[0].controls;
+  }
+
   getHudState(): ArenaHudState {
-    const p1 = this.fighters[0];
+    const localFighter =
+      this.onlineRole === "guest" ? this.fighters[1] : this.fighters[0];
     return {
-      isFlying: p1.isFlying,
+      isFlying: localFighter.isFlying,
       canTransform:
-        (!p1.isSuperSaiyan && !p1.isDead && p1.ki >= p1.maxKi) ||
-        (p1.isSuperSaiyan && p1.canUseUltimate),
-      isSuperSaiyan: p1.isSuperSaiyan,
+        (!localFighter.isSuperSaiyan &&
+          !localFighter.isDead &&
+          localFighter.ki >= localFighter.maxKi) ||
+        (localFighter.isSuperSaiyan && localFighter.canUseUltimate),
+      isSuperSaiyan: localFighter.isSuperSaiyan,
       hasWinner: this.winnerLabel !== null,
       isTournamentNext:
         this.winnerLabel !== null &&
@@ -385,6 +411,168 @@ export class ArenaScene {
         this.winnerId === "p1" &&
         Boolean(this.onNextTournamentMatch),
     };
+  }
+
+  exportNetState(): NetArenaSnapshot {
+    const [p1, p2] = this.fighters;
+    return {
+      f: [p1.exportNetState(), p2.exportNetState()],
+      beams: this.beams.map((b) => ({
+        o: b.ownerId === "p1" ? "p1" : "p2",
+        ox: Math.round(b.originX),
+        oy: Math.round(b.originY),
+        dir: b.dir,
+        angle: Math.round(b.currentAngle * 1000) / 1000,
+        el: b.elevation,
+        len: Math.round(b.currentLength),
+        clash: b.inClash,
+        ste: b.wasSteered,
+        ratio: Math.round(b.lifeRatio * 100) / 100,
+      })),
+      projs: this.projectiles.map((p) => ({
+        o: p.ownerId === "p1" ? "p1" : "p2",
+        x: Math.round(p.x),
+        y: Math.round(p.y),
+        dir: p.dir,
+        el: p.elevation,
+        kind: p.kind,
+        dmg: p.damage,
+      })),
+      orbs: this.genkiOrbs.map((orb) => ({
+        o: orb.ownerId === "p1" ? "p1" : "p2",
+        kind: orb.kind,
+        x: Math.round(orb.x),
+        y: Math.round(orb.y),
+        tx: Math.round(orb.targetX),
+        ty: Math.round(orb.targetY),
+        el: orb.elevation,
+        rad: Math.round(orb.currentRadius),
+        fly: orb.isFlying,
+      })),
+      rets: this.reticles.map((r) => ({
+        o: r.ownerId === "p1" ? "p1" : "p2",
+        kind: r.kind,
+        x: Math.round(r.x),
+        y: Math.round(r.y),
+        el: r.elevation,
+        rad: r.radius,
+        prog: Math.round(r.progress * 100) / 100,
+      })),
+      rocks: this.rocks.map((r) => (r.destroyed ? 0 : r.hp)),
+      clash: this.clash
+        ? {
+            x: Math.round(this.clash.x),
+            y: Math.round(this.clash.y),
+            bal: Math.round(this.clash.balance * 100) / 100,
+            rem:
+              Math.round(
+                Math.max(0, 1 - this.clash.elapsed / this.clash.maxDuration) * 100
+              ) / 100,
+          }
+        : null,
+      winId: this.winnerId,
+      winLbl: this.winnerLabel,
+    };
+  }
+
+  applyNetState(snap: NetArenaSnapshot): void {
+    this.latestNetSnap = snap;
+
+    for (let i = 0; i < this.rocks.length && i < snap.rocks.length; i += 1) {
+      const hp = snap.rocks[i];
+      this.rocks[i].hp = hp;
+      this.rocks[i].destroyed = hp <= 0;
+    }
+
+    const [p1, p2] = this.fighters;
+    this.beams.length = 0;
+    for (const bs of snap.beams) {
+      const caster = bs.o === "p1" ? p1 : p2;
+      const beam = new Beam({
+        ownerId: bs.o,
+        sheet: caster.beamSheet,
+        originX: bs.ox,
+        originY: bs.oy,
+        dir: bs.dir,
+        elevation: bs.el,
+        arenaWidth: this.width,
+        arenaHeight: this.height,
+        rocks: this.rocks,
+      });
+      beam.applyNetSnapshot({
+        angle: bs.angle,
+        dir: bs.dir,
+        length: bs.len,
+        inClash: bs.clash,
+        steered: bs.ste,
+        lifeRatio: bs.ratio,
+      });
+      this.beams.push(beam);
+    }
+
+    this.projectiles.length = 0;
+    for (const ps of snap.projs) {
+      const caster = ps.o === "p1" ? p1 : p2;
+      this.projectiles.push(
+        new Projectile({
+          ownerId: ps.o,
+          kind: ps.kind,
+          sheet: caster.basicProjectileSheet,
+          x: ps.x,
+          y: ps.y,
+          dir: ps.dir,
+          elevation: ps.el,
+          speed: 0,
+          damage: ps.dmg,
+          radius: 10,
+          maxAge: 1,
+        })
+      );
+    }
+
+    this.genkiOrbs.length = 0;
+    for (const os of snap.orbs) {
+      const orb = new GenkiOrb({
+        ownerId: os.o,
+        kind: os.kind,
+        x: os.x,
+        y: os.y,
+        targetX: os.tx,
+        targetY: os.ty,
+        elevation: os.el,
+        damage: 0,
+        maxRadius: Math.max(12, os.rad),
+      });
+      orb.applyNetRadius(os.rad);
+      this.genkiOrbs.push(orb);
+    }
+
+    this.reticles.length = 0;
+    for (const rs of snap.rets) {
+      const ret = new GuidedReticle({
+        ownerId: rs.o,
+        kind: rs.kind,
+        x: rs.x,
+        y: rs.y,
+        elevation: rs.el,
+        damage: 0,
+        radius: rs.rad,
+      });
+      ret.applyNetProgress(rs.prog);
+      this.reticles.push(ret);
+    }
+
+    this.clashHud = snap.clash
+      ? { balance: snap.clash.bal, remainingRatio: snap.clash.rem }
+      : null;
+
+    if (snap.winLbl && !this.winnerLabel) {
+      this.sound.playSfx("morte", 0.8);
+      this.sound.loadBgm("./assets/audio/vitoria.mp3", 0.3);
+      void this.sound.tryPlayBgm();
+    }
+    this.winnerId = snap.winId;
+    this.winnerLabel = snap.winLbl;
   }
 
   update(dt: number, input: Input): void {
@@ -420,7 +608,16 @@ export class ArenaScene {
     }
 
     const [p1, p2] = this.fighters;
-    const isCpu = this.mode === "1p" || this.mode === "tournament";
+    if (this.onlineRole === "guest") {
+      if (this.latestNetSnap) {
+        p1.applyNetState(this.latestNetSnap.f[0], dt);
+        p2.applyNetState(this.latestNetSnap.f[1], dt);
+      }
+      this.updateCamera(dt, p1, p2);
+      return;
+    }
+
+    const isCpu = !this.remoteP2Input && (this.mode === "1p" || this.mode === "tournament");
     if (isCpu) {
       this.ai.update(
         dt,
@@ -648,7 +845,7 @@ export class ArenaScene {
     );
     p2.update(
       dt,
-      isCpu ? this.ai : input,
+      isCpu ? this.ai : (this.remoteP2Input ?? input),
       p1,
       this.width,
       this.height,
@@ -735,7 +932,17 @@ export class ArenaScene {
             const b2 = b1 === a ? b : a;
             b1.setClashLength(mx, my);
             b2.setClashLength(mx, my);
-            this.clash = { b1, b2, x: mx, y: my, balance: 0, sparkTimer: 0 };
+            this.clash = {
+              b1,
+              b2,
+              x: mx,
+              y: my,
+              balance: 0,
+              sparkTimer: 0,
+              elapsed: 0,
+              maxDuration: 2.6,
+            };
+            this.clashHud = { balance: 0, remainingRatio: 1 };
             this.sound.playSfx("terremoto", 0.55);
             this.addShake(10);
             break;
@@ -749,14 +956,16 @@ export class ArenaScene {
       const c = this.clash;
       if (!c.b1.alive || !c.b2.alive) {
         this.clash = null;
+        this.clashHud = null;
       } else {
+        c.elapsed += dt;
         if (
           input.wasAnyPressed(p1.controls.attack) ||
           input.wasAnyPressed(p1.controls.special)
         ) {
           c.balance += p1.isSuperSaiyan ? 0.16 : 0.11;
         }
-        const p2Reader = isCpu ? this.ai : input;
+        const p2Reader = isCpu ? this.ai : (this.remoteP2Input ?? input);
         if (
           p2Reader.wasAnyPressed(p2.controls.attack) ||
           p2Reader.wasAnyPressed(p2.controls.special)
@@ -773,6 +982,11 @@ export class ArenaScene {
         c.b1.setClashLength(c.x, c.y);
         c.b2.setClashLength(c.x, c.y);
 
+        this.clashHud = {
+          balance: c.balance,
+          remainingRatio: Math.max(0, 1 - c.elapsed / c.maxDuration),
+        };
+
         this.addShake(5);
         c.sparkTimer -= dt;
         if (c.sparkTimer <= 0) {
@@ -780,23 +994,60 @@ export class ArenaScene {
           this.sparks.push(new ImpactSpark(this.impactoSheet, c.x, c.y));
         }
 
-        if (Math.abs(c.balance) >= 0.92) {
-          if (c.balance > 0) {
+        if (Math.abs(c.balance) >= 0.92 || c.elapsed >= c.maxDuration) {
+          if (c.elapsed >= c.maxDuration && Math.abs(c.balance) < 0.12) {
+            c.b1.alive = false;
+            c.b2.alive = false;
+            this.addFloatingText(c.x, c.y - 20, "EMPATE!", "#ffd43b");
+          } else if (c.balance >= 0) {
             c.b2.alive = false;
             c.b1.releaseClashWin();
           } else {
             c.b1.alive = false;
             c.b2.releaseClashWin();
           }
-          this.sound.playSfx("explosion", 0.8);
+          this.areaEffects.push(
+            new AreaEffect({
+              sheet: this.explosaoSheet,
+              x: c.x,
+              y: c.y,
+              scale: 1.0,
+              fps: 18,
+            })
+          );
+          this.sound.playSfx("explosion", 0.85);
           this.addShake(14);
           this.hitStopTimer = 0.06;
           this.clash = null;
+          this.clashHud = null;
         }
       }
+    } else {
+      this.clashHud = null;
     }
 
     for (const beam of this.beams) {
+      if (!beam.inClash && !beam.hasHit && beam.alive) {
+        const owner = beam.ownerId === "p1" ? p1 : p2;
+        let sx = 0;
+        let sy = 0;
+        if (isCpu && owner.id === "p2") {
+          if (p1.x > owner.x + 12) sx += 1;
+          if (p1.x < owner.x - 12) sx -= 1;
+          if (p1.renderY > owner.renderY + 12) sy += 1;
+          if (p1.renderY < owner.renderY - 12) sy -= 1;
+        } else {
+          const reader = owner.id === "p1" ? input : (this.remoteP2Input ?? input);
+          if (reader.isAnyDown(owner.controls.left)) sx -= 1;
+          if (reader.isAnyDown(owner.controls.right)) sx += 1;
+          if (reader.isAnyDown(owner.controls.up)) sy -= 1;
+          if (reader.isAnyDown(owner.controls.down)) sy += 1;
+        }
+        if (sx !== 0 || sy !== 0) {
+          beam.steer(sx, sy, dt);
+          owner.aimDir = beam.dir;
+        }
+      }
       beam.update(dt);
       const rockHit = beam.consumeRockImpact();
       if (rockHit) {
@@ -851,13 +1102,14 @@ export class ArenaScene {
         if (target.renderY > ret.y + 8) sy += 1;
         if (target.renderY < ret.y - 8) sy -= 1;
       } else {
-        if (input.isAnyDown(owner.controls.left)) sx -= 1;
-        if (input.isAnyDown(owner.controls.right)) sx += 1;
-        if (input.isAnyDown(owner.controls.up)) sy -= 1;
-        if (input.isAnyDown(owner.controls.down)) sy += 1;
+        const reader = owner.id === "p1" ? input : (this.remoteP2Input ?? input);
+        if (reader.isAnyDown(owner.controls.left)) sx -= 1;
+        if (reader.isAnyDown(owner.controls.right)) sx += 1;
+        if (reader.isAnyDown(owner.controls.up)) sy -= 1;
+        if (reader.isAnyDown(owner.controls.down)) sy += 1;
         detonateNow =
-          input.wasAnyPressed(owner.controls.special) ||
-          input.wasAnyPressed(owner.controls.ultimate);
+          reader.wasAnyPressed(owner.controls.special) ||
+          reader.wasAnyPressed(owner.controls.ultimate);
       }
 
       if (ret.update(dt, sx, sy, this.width, this.height, detonateNow)) {
@@ -981,6 +1233,10 @@ export class ArenaScene {
       }
     }
 
+    this.updateCamera(dt, p1, p2);
+  }
+
+  private updateCamera(dt: number, p1: Fighter, p2: Fighter): void {
     const dist = Math.hypot(p1.x - p2.x, p1.y - p2.y);
     const targetZoom = Math.max(1, Math.min(1.32, 1.38 - dist / 1450));
     this.camZoom += (targetZoom - this.camZoom) * Math.min(1, 4.5 * dt);
@@ -1171,15 +1427,44 @@ export class ArenaScene {
       ctx.fillText("Clique [M] | Esc: Menu", this.width / 2, 24);
     }
 
-    if (this.clash) {
-      ctx.fillStyle = "rgba(10, 14, 22, 0.85)";
-      ctx.fillRect(this.width / 2 - 170, 56, 340, 28);
+    if (this.clashHud) {
+      const boxW = 360;
+      const boxX = this.width / 2 - boxW / 2;
+      ctx.fillStyle = "rgba(10, 14, 22, 0.88)";
+      ctx.fillRect(boxX, 56, boxW, 38);
+      ctx.strokeStyle = "#ffd43b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(boxX + 0.5, 56.5, boxW - 1, 37);
+
       ctx.fillStyle = "#ffd43b";
-      ctx.font = "bold 14px ui-monospace, monospace";
+      ctx.font = "bold 12px ui-monospace, monospace";
       ctx.fillText(
         "CHOQUE DE PODERES! APERTE ATAQUE!",
         this.width / 2,
-        75
+        71
+      );
+
+      const barW = 320;
+      const barX = this.width / 2 - barW / 2;
+      const barY = 78;
+      ctx.fillStyle = "#1c2333";
+      ctx.fillRect(barX, barY, barW, 8);
+      const p1Ratio = Math.max(0.05, Math.min(0.95, (this.clashHud.balance + 1) / 2));
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(barX, barY, Math.round(barW * p1Ratio), 8);
+      ctx.fillStyle = "#ff6b6b";
+      ctx.fillRect(
+        barX + Math.round(barW * p1Ratio),
+        barY,
+        barW - Math.round(barW * p1Ratio),
+        8
+      );
+      ctx.fillStyle = "#ffd43b";
+      ctx.fillRect(
+        barX,
+        barY + 10,
+        Math.round(barW * this.clashHud.remainingRatio),
+        2
       );
     }
 

@@ -62,6 +62,8 @@ export class Input implements InputReader {
   }
 
   private handleKeyDown = (event: KeyboardEvent): void => {
+    const tag = (event.target as HTMLElement | null)?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
     if (PREVENT_DEFAULT_CODES.has(event.code)) {
       event.preventDefault();
     }

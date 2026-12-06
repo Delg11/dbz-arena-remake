@@ -17,6 +17,7 @@ import {
 } from "../engine/Collision";
 import type { InputReader } from "../engine/Input";
 import type { SoundManager } from "../engine/SoundManager";
+import type { NetFighterSnap } from "../net/PeerManager";
 import {
   drawDebugOverlay,
   drawSpriteFrame,
@@ -895,6 +896,62 @@ export class Fighter {
     while (this.animTimer >= 1 / fps) {
       this.animTimer -= 1 / fps;
       this.frameIndex = (this.frameIndex + 1) % resolved.data.frames.length;
+    }
+  }
+
+  exportNetState(): NetFighterSnap {
+    return {
+      x: Math.round(this.x * 10) / 10,
+      y: Math.round(this.y * 10) / 10,
+      dir: this.dir,
+      aimDir: this.aimDir,
+      elev: this.elevation,
+      hp: Math.round(this.hp),
+      ki: Math.round(this.ki * 10) / 10,
+      fly: this.isFlying,
+      ss: this.isSuperSaiyan,
+      dead: this.isDead,
+      stun: Math.round(this.stunTimer * 100) / 100,
+      guard: this.isGuarding,
+      charge: this.isCharging,
+      guiding: this.isGuiding,
+      state: this.state,
+      anim: this.animName,
+      fi: this.frameIndex,
+      jz: Math.round(this.jumpZ * 10) / 10,
+      vh: Math.round(this.visualHeight * 10) / 10,
+    };
+  }
+
+  applyNetState(snap: NetFighterSnap, dt: number): void {
+    const dist = Math.hypot(snap.x - this.x, snap.y - this.y);
+    if (dist > 90) {
+      this.x = snap.x;
+      this.y = snap.y;
+    } else {
+      const k = Math.min(1, 24 * dt);
+      this.x += (snap.x - this.x) * k;
+      this.y += (snap.y - this.y) * k;
+    }
+    this.dir = snap.dir;
+    this.aimDir = snap.aimDir;
+    this.elevation = snap.elev;
+    this.hp = snap.hp;
+    this.ki = snap.ki;
+    this.isFlying = snap.fly;
+    this.isSuperSaiyan = snap.ss;
+    this.isDead = snap.dead;
+    this.stunTimer = snap.stun;
+    this.isGuarding = snap.guard;
+    this.isCharging = snap.charge;
+    this.isGuiding = snap.guiding;
+    this.state = snap.state as FighterState;
+    this.animName = snap.anim;
+    this.frameIndex = snap.fi;
+    this.jumpZ = snap.jz;
+    this.visualHeight = snap.vh;
+    if (this.isCharging) {
+      this.chargeAnimTimer += dt;
     }
   }
 

@@ -3,6 +3,7 @@ import {
   dir8ToVector,
   isCardinalDir,
   rayHitRectDistance,
+  vectorToDir8,
   type Dir8,
   type Elevation,
   type RockRect,
@@ -14,7 +15,7 @@ export class Beam {
   readonly sheet: LoadedSpriteSheet;
   readonly originX: number;
   readonly originY: number;
-  readonly dir: Dir8;
+  dir: Dir8;
   readonly elevation: Elevation;
   readonly damage: number;
   readonly halfWidth = 18;
@@ -24,8 +25,13 @@ export class Beam {
   inClash = false;
   hitPoint: { x: number; y: number } | null = null;
 
-  private readonly dx: number;
-  private readonly dy: number;
+  private dx: number;
+  private dy: number;
+  private angle: number;
+  private steered = false;
+  private readonly arenaWidth: number;
+  private readonly arenaHeight: number;
+  private readonly rocks: readonly RockRect[];
   private length = 0;
   private maxLength: number;
   private blockedByRock = false;
@@ -54,25 +60,34 @@ export class Beam {
     this.dir = params.dir;
     this.elevation = params.elevation;
     this.damage = params.damage ?? 25;
+    this.arenaWidth = params.arenaWidth;
+    this.arenaHeight = params.arenaHeight;
+    this.rocks = params.rocks;
 
     const vec = dir8ToVector(params.dir);
     this.dx = vec.dx;
     this.dy = vec.dy;
+    this.angle = Math.atan2(this.dy, this.dx);
+    this.maxLength = this.computeMaxLength();
+  }
 
+  private computeMaxLength(): number {
+    this.blockedByRock = false;
     const distX =
       Math.abs(this.dx) > 1e-6
-        ? ((this.dx > 0 ? params.arenaWidth + 40 : -40) - params.originX) /
+        ? ((this.dx > 0 ? this.arenaWidth + 40 : -40) - this.originX) /
           this.dx
         : Infinity;
     const distY =
       Math.abs(this.dy) > 1e-6
-        ? ((this.dy > 0 ? params.arenaHeight + 40 : -40) - params.originY) /
+        ? ((this.dy > 0 ? this.arenaHeight + 40 : -40) - this.originY) /
           this.dy
         : Infinity;
     let edgeDist = Math.max(80, Math.min(distX, distY));
 
     if (this.elevation === 0) {
-      for (const rock of params.rocks) {
+      for (const rock of this.rocks) {
+        if (rock.destroyed) continue;
         const hitDist = rayHitRectDistance(
           this.originX,
           this.originY,
@@ -88,16 +103,27 @@ export class Beam {
         }
       }
     }
-
-    this.maxLength = edgeDist;
+    return edgeDist;
   }
 
   get dirVec(): { dx: number; dy: number } {
     return { dx: this.dx, dy: this.dy };
   }
 
+  get currentAngle(): number {
+    return this.angle;
+  }
+
+  get wasSteered(): boolean {
+    return this.steered;
+  }
+
   get currentLength(): number {
     return this.length;
+  }
+
+  get lifeRatio(): number {
+    return Math.min(1, this.elapsed / this.totalDuration);
   }
 
   get tipPoint(): { x: number; y: number } {
@@ -105,6 +131,55 @@ export class Beam {
       x: this.originX + this.dx * this.length,
       y: this.originY + this.dy * this.length,
     };
+  }
+
+  steer(sx: number, sy: number, dt: number): void {
+    if (!this.alive || this.inClash || this.hasHit || (sx === 0 && sy === 0)) {
+      return;
+    }
+    const targetAngle = Math.atan2(sy, sx);
+    const diff = Math.atan2(
+      Math.sin(targetAngle - this.angle),
+      Math.cos(targetAngle - this.angle)
+    );
+    if (Math.abs(diff) < 1e-3) return;
+
+    const maxStep = 2.3 * dt;
+    if (Math.abs(diff) <= maxStep) {
+      this.angle = targetAngle;
+    } else {
+      this.angle += Math.sign(diff) * maxStep;
+    }
+
+    this.dx = Math.cos(this.angle);
+    this.dy = Math.sin(this.angle);
+    const snapX = Math.abs(this.dx) > 0.38 ? Math.sign(this.dx) : 0;
+    const snapY = Math.abs(this.dy) > 0.38 ? Math.sign(this.dy) : 0;
+    this.dir = vectorToDir8(snapX, snapY);
+    this.steered = true;
+
+    this.maxLength = this.computeMaxLength();
+    this.length = Math.min(this.length, this.maxLength);
+  }
+
+  applyNetSnapshot(params: {
+    angle: number;
+    dir: Dir8;
+    length: number;
+    inClash: boolean;
+    steered: boolean;
+    lifeRatio: number;
+  }): void {
+    this.angle = params.angle;
+    this.dx = Math.cos(params.angle);
+    this.dy = Math.sin(params.angle);
+    this.dir = params.dir;
+    this.length = params.length;
+    this.maxLength = Math.max(params.length, this.maxLength);
+    this.inClash = params.inClash;
+    this.steered = params.steered;
+    this.elapsed = params.lifeRatio * this.totalDuration;
+    this.alive = true;
   }
 
   setClashLength(pointX: number, pointY: number): void {
@@ -117,7 +192,7 @@ export class Beam {
     );
     this.length = dist;
     this.maxLength = dist;
-    this.totalDuration = Math.max(this.totalDuration, this.elapsed + 0.35);
+    this.totalDuration = Math.min(3.5, Math.max(this.totalDuration, this.elapsed + 0.35));
   }
 
   releaseClashWin(): void {
@@ -208,7 +283,7 @@ export class Beam {
   render(ctx: CanvasRenderingContext2D, debug: boolean): void {
     if (!this.alive) return;
 
-    const cardinal = isCardinalDir(this.dir);
+    const cardinal = isCardinalDir(this.dir) && !this.steered;
     const spriteDir: Dir8 = cardinal ? this.dir : 0;
 
     const stopped = resolveDirection(

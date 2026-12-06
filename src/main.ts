@@ -7,6 +7,8 @@ import type {
 import { GameLoop } from "./engine/GameLoop";
 import { Input } from "./engine/Input";
 import { SoundManager } from "./engine/SoundManager";
+import { PeerManager } from "./net/PeerManager";
+import { RemoteInput, encodeControlsMask } from "./net/RemoteInput";
 import { ArenaScene, type FighterPack } from "./scenes/ArenaScene";
 import { SelectScene, type MatchSelection } from "./scenes/SelectScene";
 import { VirtualGamepad } from "./ui/VirtualGamepad";
@@ -156,6 +158,10 @@ async function bootstrap(): Promise<void> {
     virtualGamepad.toggle();
   });
 
+  const remoteP2Input = new RemoteInput();
+  let lastSentGuestMask = -1;
+  let netSyncAccum = 0;
+
   let lastSelection: MatchSelection = {
     p1Index: 0,
     p2Index: 1,
@@ -167,9 +173,95 @@ async function bootstrap(): Promise<void> {
   let activeArena: ArenaScene | null = null;
   let currentArenaSheet: LoadedArenaSheet | undefined;
 
-  const openSelect = (): void => {
+  const p2pHostBtn = document.getElementById("p2p-host") as HTMLButtonElement | null;
+  const p2pJoinBtn = document.getElementById("p2p-join") as HTMLButtonElement | null;
+  const p2pLeaveBtn = document.getElementById("p2p-leave") as HTMLButtonElement | null;
+  const p2pCodeInput = document.getElementById("p2p-code") as HTMLInputElement | null;
+  const p2pStatusEl = document.getElementById("p2p-status");
+
+  const peer = new PeerManager({
+    onStatusChange: () => {
+      if (!p2pStatusEl) return;
+      const busy = peer.status !== "idle" && peer.status !== "error";
+      if (p2pHostBtn) p2pHostBtn.disabled = busy;
+      if (p2pJoinBtn) p2pJoinBtn.disabled = busy;
+      if (p2pCodeInput) p2pCodeInput.disabled = busy;
+      if (p2pLeaveBtn) p2pLeaveBtn.hidden = peer.status === "idle";
+
+      switch (peer.status) {
+        case "idle":
+          p2pStatusEl.textContent = "Offline";
+          p2pStatusEl.style.color = "#8b9bb4";
+          break;
+        case "creating":
+          p2pStatusEl.textContent = "Criando sala...";
+          p2pStatusEl.style.color = "#ffd166";
+          break;
+        case "waiting":
+          p2pStatusEl.textContent = `Sala ${peer.roomCode} — passe o codigo pro seu irmao!`;
+          p2pStatusEl.style.color = "#ffd166";
+          if (p2pCodeInput) p2pCodeInput.value = peer.roomCode;
+          break;
+        case "connecting":
+          p2pStatusEl.textContent = `Conectando em ${peer.roomCode}...`;
+          p2pStatusEl.style.color = "#ffd166";
+          break;
+        case "connected":
+          p2pStatusEl.textContent =
+            peer.role === "host"
+              ? `Conectado! Voce eh P1 (Host) · Sala ${peer.roomCode} — escolha os lutadores`
+              : `Conectado! Voce eh P2 (Convidado) · Aguardando Host iniciar`;
+          p2pStatusEl.style.color = "#8ce99a";
+          break;
+        case "error":
+          p2pStatusEl.textContent = peer.errorMessage;
+          p2pStatusEl.style.color = "#ff6b6b";
+          break;
+      }
+    },
+    onMessage: (msg) => {
+      if (msg.t === "start" && peer.role === "guest") {
+        lastSelection = msg.sel;
+        void startMatch(msg.sel, "guest");
+      } else if (msg.t === "in" && peer.role === "host") {
+        remoteP2Input.setMask(msg.mask);
+      } else if (msg.t === "st" && peer.role === "guest" && activeArena) {
+        activeArena.applyNetState(msg.snap);
+      } else if (msg.t === "rematch" && peer.role === "host" && activeArena) {
+        void startMatch(lastSelection, "host");
+      } else if (msg.t === "menu" && activeArena) {
+        openSelect(true);
+      }
+    },
+  });
+
+  p2pHostBtn?.addEventListener("click", () => {
+    p2pHostBtn.blur();
+    peer.createRoom();
+  });
+  p2pJoinBtn?.addEventListener("click", () => {
+    p2pJoinBtn.blur();
+    peer.joinRoom(p2pCodeInput?.value ?? "");
+  });
+  p2pCodeInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      p2pCodeInput.blur();
+      peer.joinRoom(p2pCodeInput.value);
+    }
+  });
+  p2pLeaveBtn?.addEventListener("click", () => {
+    p2pLeaveBtn.blur();
+    peer.disconnect();
+  });
+
+  const openSelect = (fromNet = false): void => {
+    const wasInArena = activeArena !== null;
+    if (!fromNet && wasInArena && peer.isConnected) {
+      peer.send({ t: "menu" });
+    }
     currentArenaSheet = undefined;
     activeArena = null;
+    remoteP2Input.reset();
     virtualGamepad.onSceneChange("select");
     sound.loadBgm("./assets/audio/escolha.mp3", 0.28);
     void sound.tryPlayBgm();
@@ -180,19 +272,29 @@ async function bootstrap(): Promise<void> {
       tournamentWins,
       initial: lastSelection,
       onConfirm: (sel) => {
-        lastSelection = sel;
-        if (sel.mode === "tournament") {
+        if (peer.isConnected && peer.role === "guest") {
+          return;
+        }
+        const effectiveSel: MatchSelection =
+          peer.isConnected && peer.role === "host"
+            ? { ...sel, mode: "2p" }
+            : sel;
+        lastSelection = effectiveSel;
+        if (effectiveSel.mode === "tournament") {
           const freezaIdx = roster.fighters.findIndex((f) => f.id === "freeza");
           const others = roster.fighters
             .map((_, i) => i)
-            .filter((i) => i !== sel.p1Index && i !== freezaIdx);
+            .filter((i) => i !== effectiveSel.p1Index && i !== freezaIdx);
           const queue =
-            freezaIdx >= 0 && freezaIdx !== sel.p1Index
+            freezaIdx >= 0 && freezaIdx !== effectiveSel.p1Index
               ? [...others, freezaIdx]
               : others;
-          void runTournamentMatch(sel, queue, 0);
+          void runTournamentMatch(effectiveSel, queue, 0);
         } else {
-          void startMatch(sel);
+          void startMatch(
+            effectiveSel,
+            peer.isConnected && peer.role === "host" ? "host" : undefined
+          );
         }
       },
     });
@@ -266,7 +368,22 @@ async function bootstrap(): Promise<void> {
     virtualGamepad.onSceneChange("arena");
   };
 
-  const startMatch = async (sel: MatchSelection): Promise<void> => {
+  const startMatch = async (
+    sel: MatchSelection,
+    netRole?: "host" | "guest"
+  ): Promise<void> => {
+    remoteP2Input.reset();
+    lastSentGuestMask = -1;
+    netSyncAccum = 0;
+
+    const effectiveRole: "host" | "guest" | undefined =
+      netRole ??
+      (peer.isConnected ? (peer.role === "guest" ? "guest" : "host") : undefined);
+
+    if (effectiveRole === "host" && peer.isConnected) {
+      peer.send({ t: "start", sel });
+    }
+
     const arenaMeta = roster.arenas[sel.arenaIndex];
     const [arena, p1, p2] = await Promise.all([
       getArena(arenaMeta.sheet),
@@ -294,23 +411,50 @@ async function bootstrap(): Promise<void> {
       explosao,
       tiroFalsoPiccolo,
       sound,
-      mode: sel.mode,
+      mode: effectiveRole ? "2p" : sel.mode,
+      remoteP2Input: effectiveRole === "host" ? remoteP2Input : undefined,
+      onlineRole: effectiveRole,
       onRematch: () => {
-        void startMatch(sel);
+        if (effectiveRole === "guest") {
+          peer.send({ t: "rematch" });
+        } else {
+          void startMatch(sel, effectiveRole);
+        }
       },
-      onExitToSelect: openSelect,
+      onExitToSelect: () => openSelect(false),
     });
     activeScene = activeArena;
     virtualGamepad.onSceneChange("arena");
   };
 
-  openSelect();
+  openSelect(false);
 
   const loop = new GameLoop(
     60,
     (dt) => {
       input.pollGamepads();
-      activeScene.update(dt, input);
+      if (activeArena && peer.isConnected) {
+        if (peer.role === "guest") {
+          const mask = encodeControlsMask(input, activeArena.getLocalControls());
+          netSyncAccum += dt;
+          if (mask !== lastSentGuestMask || netSyncAccum >= 0.05) {
+            peer.send({ t: "in", mask });
+            lastSentGuestMask = mask;
+            netSyncAccum = 0;
+          }
+          activeScene.update(dt, input);
+        } else {
+          activeScene.update(dt, input);
+          remoteP2Input.endFrame();
+          netSyncAccum += dt;
+          if (netSyncAccum >= 1 / 25) {
+            netSyncAccum = 0;
+            peer.send({ t: "st", snap: activeArena.exportNetState() });
+          }
+        }
+      } else {
+        activeScene.update(dt, input);
+      }
       input.endFrame();
       const hud = activeArena?.getHudState();
       virtualGamepad.syncState({

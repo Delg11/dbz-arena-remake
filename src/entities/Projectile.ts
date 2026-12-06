@@ -410,6 +410,11 @@ export class GenkiOrb {
     return this.radius;
   }
 
+  applyNetRadius(radius: number): void {
+    this.radius = radius;
+    this.pulse += 0.25;
+  }
+
   get isFlying(): boolean {
     return this.phase === "fly";
   }
@@ -533,6 +538,10 @@ export class GuidedReticle {
 
   get progress(): number {
     return Math.min(1, this.elapsed / this.duration);
+  }
+
+  applyNetProgress(progress: number): void {
+    this.elapsed = progress * this.duration;
   }
 
   update(

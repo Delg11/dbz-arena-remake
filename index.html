@@ -63,10 +63,70 @@
         font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
         color: #f0f6fc;
       }
+      .online-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        font-size: 13px;
+        color: #b8c4d4;
+        background: #161b24;
+        border: 1px solid #2b3545;
+        border-radius: 6px;
+        padding: 7px 14px;
+      }
+      .online-bar strong {
+        color: #38bdf8;
+      }
+      .online-bar button {
+        background: #232b38;
+        color: #f0f6fc;
+        border: 1px solid #3a4659;
+        border-radius: 4px;
+        padding: 4px 10px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .online-bar button:hover:not(:disabled) {
+        border-color: #ffd166;
+        color: #ffd166;
+      }
+      .online-bar button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .online-bar input {
+        width: 70px;
+        background: #0d1016;
+        color: #ffd166;
+        border: 1px solid #3a4659;
+        border-radius: 4px;
+        padding: 4px 7px;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-align: center;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      #p2p-status {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12px;
+        color: #8b9bb4;
+      }
     </style>
   </head>
   <body>
     <canvas id="game" width="1024" height="768"></canvas>
+    <div class="online-bar">
+      <strong>Online P2P (WebRTC):</strong>
+      <button type="button" id="p2p-host">Criar Sala</button>
+      <input type="text" id="p2p-code" maxlength="4" placeholder="CÓD." aria-label="Codigo da sala" />
+      <button type="button" id="p2p-join">Entrar</button>
+      <button type="button" id="p2p-leave" hidden>Sair</button>
+      <span id="p2p-status">Offline</span>
+    </div>
     <div class="controls">
       <span><strong>P1:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Espaço</kbd> pular · <kbd>L</kbd> voar · <kbd>J</kbd> golpe · <kbd>K</kbd> especial · <kbd>G</kbd> super esp. · <kbd>F</kbd> defesa/parry · <kbd>C</kbd>/<kbd>Shift</kbd> ki · <kbd>Q</kbd>/<kbd>T</kbd> transformar · <kbd>E</kbd> teleporte</span>
       <span><strong>P2:</strong> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd>/<kbd>5</kbd> pular · <kbd>O</kbd>/<kbd>3</kbd> voar · <kbd>U</kbd>/<kbd>1</kbd> golpe · <kbd>I</kbd>/<kbd>2</kbd> especial · <kbd>B</kbd>/<kbd>8</kbd> super esp. · <kbd>H</kbd>/<kbd>7</kbd> defesa · <kbd>Shift Dir</kbd>/<kbd>4</kbd> ki · <kbd>P</kbd>/<kbd>0</kbd> transformar · <kbd>N</kbd>/<kbd>6</kbd> teleporte</span>
@@ -89,6 +149,7 @@
         }
       }
     </script>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
