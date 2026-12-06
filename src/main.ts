@@ -198,7 +198,7 @@ async function bootstrap(): Promise<void> {
           p2pStatusEl.style.color = "#ffd166";
           break;
         case "waiting":
-          p2pStatusEl.textContent = `Sala ${peer.roomCode} — passe o codigo pro seu irmao!`;
+          p2pStatusEl.textContent = `Sala ${peer.roomCode} — compartilhe o codigo para jogar online`;
           p2pStatusEl.style.color = "#ffd166";
           if (p2pCodeInput) p2pCodeInput.value = peer.roomCode;
           break;
