@@ -1,0 +1,234 @@
+{
+  "name": "Portraits",
+  "image": "portraits_sheet.png",
+  "sheetWidth": 505,
+  "sheetHeight": 158,
+  "frames": {
+    "1185": {
+      "x": 0,
+      "y": 0,
+      "w": 71,
+      "h": 83,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1187": {
+      "x": 72,
+      "y": 0,
+      "w": 71,
+      "h": 83,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1183": {
+      "x": 144,
+      "y": 0,
+      "w": 70,
+      "h": 83,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1184": {
+      "x": 215,
+      "y": 0,
+      "w": 70,
+      "h": 83,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1188": {
+      "x": 286,
+      "y": 0,
+      "w": 70,
+      "h": 83,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1186": {
+      "x": 357,
+      "y": 0,
+      "w": 72,
+      "h": 82,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "570": {
+      "x": 430,
+      "y": 0,
+      "w": 75,
+      "h": 75,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    },
+    "1182": {
+      "x": 0,
+      "y": 84,
+      "w": 72,
+      "h": 74,
+      "hot_spot": [
+        0,
+        0
+      ],
+      "action_point": [
+        0,
+        0
+      ]
+    }
+  },
+  "animations": {
+    "goku": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1184"
+          ]
+        }
+      }
+    },
+    "gohan": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1183"
+          ]
+        }
+      }
+    },
+    "kuririn": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1185"
+          ]
+        }
+      }
+    },
+    "piccolo": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1186"
+          ]
+        }
+      }
+    },
+    "tenshinhan": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "570"
+          ]
+        }
+      }
+    },
+    "trunks": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1187"
+          ]
+        }
+      }
+    },
+    "vegeta": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1188"
+          ]
+        }
+      }
+    },
+    "freeza": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "1182"
+          ]
+        }
+      }
+    }
+  }
+}

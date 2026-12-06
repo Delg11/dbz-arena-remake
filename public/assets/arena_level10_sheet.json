@@ -1,0 +1,585 @@
+{
+  "level": 10,
+  "width": 1024,
+  "height": 768,
+  "image": "arena_level10_sheet.png",
+  "sheetWidth": 471,
+  "sheetHeight": 210,
+  "groundTile": "1073",
+  "frames": {
+    "3": {
+      "x": 0,
+      "y": 0,
+      "w": 78,
+      "h": 82,
+      "hot_spot": [
+        39,
+        41
+      ],
+      "action_point": [
+        39,
+        41
+      ]
+    },
+    "2": {
+      "x": 79,
+      "y": 0,
+      "w": 63,
+      "h": 72,
+      "hot_spot": [
+        41,
+        40
+      ],
+      "action_point": [
+        41,
+        40
+      ]
+    },
+    "1": {
+      "x": 143,
+      "y": 0,
+      "w": 64,
+      "h": 67,
+      "hot_spot": [
+        36,
+        41
+      ],
+      "action_point": [
+        36,
+        41
+      ]
+    },
+    "4": {
+      "x": 208,
+      "y": 0,
+      "w": 68,
+      "h": 66,
+      "hot_spot": [
+        58,
+        42
+      ],
+      "action_point": [
+        58,
+        42
+      ]
+    },
+    "0": {
+      "x": 277,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "13": {
+      "x": 342,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "15": {
+      "x": 407,
+      "y": 0,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "16": {
+      "x": 0,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "17": {
+      "x": 65,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "18": {
+      "x": 130,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "19": {
+      "x": 195,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "20": {
+      "x": 260,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "21": {
+      "x": 325,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "1073": {
+      "x": 390,
+      "y": 83,
+      "w": 64,
+      "h": 64,
+      "hot_spot": [
+        32,
+        32
+      ],
+      "action_point": [
+        32,
+        32
+      ]
+    },
+    "11": {
+      "x": 0,
+      "y": 148,
+      "w": 70,
+      "h": 62,
+      "hot_spot": [
+        35,
+        31
+      ],
+      "action_point": [
+        35,
+        31
+      ]
+    },
+    "12": {
+      "x": 71,
+      "y": 148,
+      "w": 84,
+      "h": 59,
+      "hot_spot": [
+        43,
+        31
+      ],
+      "action_point": [
+        43,
+        31
+      ]
+    },
+    "10": {
+      "x": 156,
+      "y": 148,
+      "w": 79,
+      "h": 56,
+      "hot_spot": [
+        45,
+        32
+      ],
+      "action_point": [
+        45,
+        32
+      ]
+    },
+    "9": {
+      "x": 236,
+      "y": 148,
+      "w": 64,
+      "h": 50,
+      "hot_spot": [
+        37,
+        32
+      ],
+      "action_point": [
+        37,
+        32
+      ]
+    },
+    "8": {
+      "x": 301,
+      "y": 148,
+      "w": 31,
+      "h": 35,
+      "hot_spot": [
+        31,
+        23
+      ],
+      "action_point": [
+        31,
+        23
+      ]
+    },
+    "7": {
+      "x": 333,
+      "y": 148,
+      "w": 34,
+      "h": 33,
+      "hot_spot": [
+        21,
+        21
+      ],
+      "action_point": [
+        21,
+        21
+      ]
+    },
+    "6": {
+      "x": 368,
+      "y": 148,
+      "w": 31,
+      "h": 32,
+      "hot_spot": [
+        19,
+        21
+      ],
+      "action_point": [
+        19,
+        21
+      ]
+    },
+    "5": {
+      "x": 400,
+      "y": 148,
+      "w": 32,
+      "h": 30,
+      "hot_spot": [
+        21,
+        21
+      ],
+      "action_point": [
+        21,
+        21
+      ]
+    }
+  },
+  "placements": [
+    {
+      "x": 255,
+      "y": 599,
+      "frameId": "1",
+      "name": "rock1"
+    },
+    {
+      "x": 273,
+      "y": 243,
+      "frameId": "2",
+      "name": "rock2"
+    },
+    {
+      "x": 710,
+      "y": 446,
+      "frameId": "3",
+      "name": "rock3"
+    },
+    {
+      "x": 340,
+      "y": 524,
+      "frameId": "4",
+      "name": "rock4"
+    },
+    {
+      "x": 266,
+      "y": 296,
+      "frameId": "5",
+      "name": "small-rock1"
+    },
+    {
+      "x": 773,
+      "y": 187,
+      "frameId": "6",
+      "name": "small-rock2"
+    },
+    {
+      "x": 723,
+      "y": 439,
+      "frameId": "7",
+      "name": "small-rock3"
+    },
+    {
+      "x": 371,
+      "y": 572,
+      "frameId": "8",
+      "name": "small-rock4"
+    },
+    {
+      "x": 741,
+      "y": 159,
+      "frameId": "9",
+      "name": "leafs1"
+    },
+    {
+      "x": 304,
+      "y": 517,
+      "frameId": "10",
+      "name": "leafs2"
+    },
+    {
+      "x": 301,
+      "y": 269,
+      "frameId": "11",
+      "name": "leafs3"
+    },
+    {
+      "x": 110,
+      "y": 131,
+      "frameId": "12",
+      "name": "leafs4"
+    },
+    {
+      "x": 265,
+      "y": 319,
+      "frameId": "13",
+      "name": "Desert to Grass tile 7"
+    },
+    {
+      "x": 206,
+      "y": 193,
+      "frameId": "16",
+      "name": "Desert to Grass tile 1"
+    },
+    {
+      "x": 207,
+      "y": 255,
+      "frameId": "17",
+      "name": "Desert to Grass tile 4"
+    },
+    {
+      "x": 329,
+      "y": 313,
+      "frameId": "21",
+      "name": "Desert to Grass tile 8"
+    },
+    {
+      "x": 270,
+      "y": 191,
+      "frameId": "15",
+      "name": "Desert to Grass tile 2"
+    },
+    {
+      "x": 328,
+      "y": 191,
+      "frameId": "18",
+      "name": "Desert to Grass tile 3"
+    },
+    {
+      "x": 271,
+      "y": 255,
+      "frameId": "19",
+      "name": "Grass tile 1"
+    },
+    {
+      "x": 327,
+      "y": 255,
+      "frameId": "0",
+      "name": "Desert to Grass tile 5"
+    },
+    {
+      "x": 201,
+      "y": 319,
+      "frameId": "20",
+      "name": "Desert to Grass tile 6"
+    },
+    {
+      "x": 731,
+      "y": 60,
+      "frameId": "16",
+      "name": "Desert to Grass tile 1"
+    },
+    {
+      "x": 732,
+      "y": 122,
+      "frameId": "17",
+      "name": "Desert to Grass tile 4"
+    },
+    {
+      "x": 795,
+      "y": 58,
+      "frameId": "15",
+      "name": "Desert to Grass tile 2"
+    },
+    {
+      "x": 853,
+      "y": 58,
+      "frameId": "18",
+      "name": "Desert to Grass tile 3"
+    },
+    {
+      "x": 796,
+      "y": 122,
+      "frameId": "19",
+      "name": "Grass tile 1"
+    },
+    {
+      "x": 852,
+      "y": 122,
+      "frameId": "0",
+      "name": "Desert to Grass tile 5"
+    },
+    {
+      "x": 726,
+      "y": 186,
+      "frameId": "20",
+      "name": "Desert to Grass tile 6"
+    },
+    {
+      "x": 790,
+      "y": 186,
+      "frameId": "13",
+      "name": "Desert to Grass tile 7"
+    },
+    {
+      "x": 854,
+      "y": 180,
+      "frameId": "21",
+      "name": "Desert to Grass tile 8"
+    },
+    {
+      "x": 236,
+      "y": 519,
+      "frameId": "16",
+      "name": "Desert to Grass tile 1"
+    },
+    {
+      "x": 237,
+      "y": 581,
+      "frameId": "17",
+      "name": "Desert to Grass tile 4"
+    },
+    {
+      "x": 300,
+      "y": 517,
+      "frameId": "15",
+      "name": "Desert to Grass tile 2"
+    },
+    {
+      "x": 358,
+      "y": 517,
+      "frameId": "18",
+      "name": "Desert to Grass tile 3"
+    },
+    {
+      "x": 301,
+      "y": 581,
+      "frameId": "19",
+      "name": "Grass tile 1"
+    },
+    {
+      "x": 357,
+      "y": 581,
+      "frameId": "0",
+      "name": "Desert to Grass tile 5"
+    },
+    {
+      "x": 231,
+      "y": 645,
+      "frameId": "20",
+      "name": "Desert to Grass tile 6"
+    },
+    {
+      "x": 295,
+      "y": 645,
+      "frameId": "13",
+      "name": "Desert to Grass tile 7"
+    },
+    {
+      "x": 359,
+      "y": 639,
+      "frameId": "21",
+      "name": "Desert to Grass tile 8"
+    },
+    {
+      "x": 420,
+      "y": 15,
+      "frameId": "1",
+      "name": "rock1"
+    },
+    {
+      "x": 676,
+      "y": 438,
+      "frameId": "2",
+      "name": "rock2"
+    },
+    {
+      "x": 113,
+      "y": 171,
+      "frameId": "4",
+      "name": "rock4"
+    },
+    {
+      "x": 519,
+      "y": 183,
+      "frameId": "2",
+      "name": "rock2"
+    },
+    {
+      "x": 469,
+      "y": 176,
+      "frameId": "3",
+      "name": "rock3"
+    }
+  ]
+}

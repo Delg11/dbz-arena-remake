@@ -1,0 +1,509 @@
+{
+  "name": "8 - Freeza 1° forma",
+  "image": "freeza_sheet.png",
+  "sheetWidth": 467,
+  "sheetHeight": 26,
+  "frames": {
+    "89": {
+      "x": 0,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        13,
+        15
+      ],
+      "action_point": [
+        13,
+        15
+      ]
+    },
+    "90": {
+      "x": 21,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        15
+      ]
+    },
+    "91": {
+      "x": 42,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        7,
+        15
+      ],
+      "action_point": [
+        7,
+        15
+      ]
+    },
+    "92": {
+      "x": 63,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        15
+      ],
+      "action_point": [
+        10,
+        16
+      ]
+    },
+    "94": {
+      "x": 84,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        14
+      ]
+    },
+    "95": {
+      "x": 105,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        14
+      ]
+    },
+    "96": {
+      "x": 126,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        7,
+        15
+      ],
+      "action_point": [
+        7,
+        16
+      ]
+    },
+    "166": {
+      "x": 147,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        15
+      ],
+      "action_point": [
+        10,
+        15
+      ]
+    },
+    "167": {
+      "x": 168,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        15
+      ],
+      "action_point": [
+        10,
+        15
+      ]
+    },
+    "179": {
+      "x": 189,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        14
+      ]
+    },
+    "311": {
+      "x": 210,
+      "y": 0,
+      "w": 20,
+      "h": 26,
+      "hot_spot": [
+        13,
+        15
+      ],
+      "action_point": [
+        13,
+        16
+      ]
+    },
+    "93": {
+      "x": 231,
+      "y": 0,
+      "w": 18,
+      "h": 26,
+      "hot_spot": [
+        12,
+        15
+      ],
+      "action_point": [
+        12,
+        16
+      ]
+    },
+    "103": {
+      "x": 250,
+      "y": 0,
+      "w": 18,
+      "h": 26,
+      "hot_spot": [
+        6,
+        15
+      ],
+      "action_point": [
+        6,
+        16
+      ]
+    },
+    "178": {
+      "x": 269,
+      "y": 0,
+      "w": 18,
+      "h": 26,
+      "hot_spot": [
+        12,
+        15
+      ],
+      "action_point": [
+        12,
+        17
+      ]
+    },
+    "181": {
+      "x": 288,
+      "y": 0,
+      "w": 18,
+      "h": 26,
+      "hot_spot": [
+        6,
+        15
+      ],
+      "action_point": [
+        6,
+        17
+      ]
+    },
+    "183": {
+      "x": 307,
+      "y": 0,
+      "w": 20,
+      "h": 23,
+      "hot_spot": [
+        10,
+        14
+      ],
+      "action_point": [
+        10,
+        15
+      ]
+    },
+    "547": {
+      "x": 328,
+      "y": 0,
+      "w": 26,
+      "h": 20,
+      "hot_spot": [
+        15,
+        8
+      ],
+      "action_point": [
+        15,
+        8
+      ]
+    },
+    "548": {
+      "x": 355,
+      "y": 0,
+      "w": 26,
+      "h": 20,
+      "hot_spot": [
+        11,
+        8
+      ],
+      "action_point": [
+        11,
+        8
+      ]
+    },
+    "185": {
+      "x": 382,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "hot_spot": [
+        10,
+        11
+      ],
+      "action_point": [
+        10,
+        11
+      ]
+    },
+    "362": {
+      "x": 403,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        14
+      ]
+    },
+    "184": {
+      "x": 424,
+      "y": 0,
+      "w": 21,
+      "h": 19,
+      "hot_spot": [
+        10,
+        10
+      ],
+      "action_point": [
+        12,
+        12
+      ]
+    },
+    "361": {
+      "x": 446,
+      "y": 0,
+      "w": 21,
+      "h": 19,
+      "hot_spot": [
+        11,
+        10
+      ],
+      "action_point": [
+        9,
+        12
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "89"
+          ]
+        },
+        "8": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "90"
+          ]
+        },
+        "16": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "91"
+          ]
+        },
+        "24": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "92"
+          ]
+        }
+      }
+    },
+    "Walking": {
+      "slot": 1,
+      "directions": {
+        "0": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "311",
+            "93"
+          ]
+        },
+        "8": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "94",
+            "95"
+          ]
+        },
+        "16": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "96",
+            "103"
+          ]
+        },
+        "24": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "166",
+            "167"
+          ]
+        }
+      }
+    },
+    "Disappearing": {
+      "slot": 4,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "547"
+          ]
+        },
+        "16": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "548"
+          ]
+        }
+      }
+    },
+    "Jumping": {
+      "slot": 7,
+      "directions": {
+        "0": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "178"
+          ]
+        },
+        "8": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "179"
+          ]
+        },
+        "16": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "181"
+          ]
+        },
+        "24": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "183"
+          ]
+        }
+      }
+    },
+    "Stand_up": {
+      "slot": 11,
+      "directions": {
+        "0": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "184"
+          ]
+        },
+        "8": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "185"
+          ]
+        },
+        "16": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "361"
+          ]
+        },
+        "24": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "362"
+          ]
+        }
+      }
+    }
+  }
+}

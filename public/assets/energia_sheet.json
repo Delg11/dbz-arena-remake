@@ -1,0 +1,53 @@
+{
+  "name": "Energia",
+  "image": "energia_sheet.png",
+  "sheetWidth": 77,
+  "sheetHeight": 66,
+  "frames": {
+    "257": {
+      "x": 0,
+      "y": 0,
+      "w": 50,
+      "h": 66,
+      "hot_spot": [
+        24,
+        32
+      ],
+      "action_point": [
+        24,
+        32
+      ]
+    },
+    "256": {
+      "x": 51,
+      "y": 0,
+      "w": 26,
+      "h": 39,
+      "hot_spot": [
+        13,
+        19
+      ],
+      "action_point": [
+        13,
+        19
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 32,
+          "max_speed": 32,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "256",
+            "257"
+          ]
+        }
+      }
+    }
+  }
+}

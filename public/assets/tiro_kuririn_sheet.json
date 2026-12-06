@@ -1,0 +1,319 @@
+{
+  "name": "Tiro Kuririn",
+  "image": "tiro_kuririn_sheet.png",
+  "sheetWidth": 345,
+  "sheetHeight": 28,
+  "frames": {
+    "1277": {
+      "x": 0,
+      "y": 0,
+      "w": 11,
+      "h": 28,
+      "hot_spot": [
+        4,
+        15
+      ],
+      "action_point": [
+        4,
+        15
+      ]
+    },
+    "1278": {
+      "x": 12,
+      "y": 0,
+      "w": 11,
+      "h": 28,
+      "hot_spot": [
+        4,
+        15
+      ],
+      "action_point": [
+        4,
+        15
+      ]
+    },
+    "1285": {
+      "x": 24,
+      "y": 0,
+      "w": 11,
+      "h": 28,
+      "hot_spot": [
+        6,
+        14
+      ],
+      "action_point": [
+        6,
+        14
+      ]
+    },
+    "1286": {
+      "x": 36,
+      "y": 0,
+      "w": 11,
+      "h": 28,
+      "hot_spot": [
+        6,
+        14
+      ],
+      "action_point": [
+        6,
+        14
+      ]
+    },
+    "1287": {
+      "x": 48,
+      "y": 0,
+      "w": 21,
+      "h": 22,
+      "hot_spot": [
+        10,
+        11
+      ],
+      "action_point": [
+        10,
+        11
+      ]
+    },
+    "1288": {
+      "x": 70,
+      "y": 0,
+      "w": 21,
+      "h": 22,
+      "hot_spot": [
+        10,
+        11
+      ],
+      "action_point": [
+        10,
+        11
+      ]
+    },
+    "1279": {
+      "x": 92,
+      "y": 0,
+      "w": 22,
+      "h": 21,
+      "hot_spot": [
+        9,
+        12
+      ],
+      "action_point": [
+        9,
+        12
+      ]
+    },
+    "1280": {
+      "x": 115,
+      "y": 0,
+      "w": 22,
+      "h": 21,
+      "hot_spot": [
+        9,
+        12
+      ],
+      "action_point": [
+        9,
+        12
+      ]
+    },
+    "1283": {
+      "x": 138,
+      "y": 0,
+      "w": 22,
+      "h": 21,
+      "hot_spot": [
+        11,
+        12
+      ],
+      "action_point": [
+        11,
+        12
+      ]
+    },
+    "1284": {
+      "x": 161,
+      "y": 0,
+      "w": 22,
+      "h": 21,
+      "hot_spot": [
+        11,
+        12
+      ],
+      "action_point": [
+        11,
+        12
+      ]
+    },
+    "1275": {
+      "x": 184,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "hot_spot": [
+        9,
+        11
+      ],
+      "action_point": [
+        9,
+        11
+      ]
+    },
+    "1276": {
+      "x": 205,
+      "y": 0,
+      "w": 20,
+      "h": 20,
+      "hot_spot": [
+        9,
+        11
+      ],
+      "action_point": [
+        9,
+        11
+      ]
+    },
+    "1273": {
+      "x": 226,
+      "y": 0,
+      "w": 30,
+      "h": 14,
+      "hot_spot": [
+        14,
+        6
+      ],
+      "action_point": [
+        14,
+        6
+      ]
+    },
+    "1274": {
+      "x": 257,
+      "y": 0,
+      "w": 30,
+      "h": 14,
+      "hot_spot": [
+        14,
+        6
+      ],
+      "action_point": [
+        14,
+        6
+      ]
+    },
+    "1281": {
+      "x": 288,
+      "y": 0,
+      "w": 28,
+      "h": 11,
+      "hot_spot": [
+        14,
+        7
+      ],
+      "action_point": [
+        14,
+        7
+      ]
+    },
+    "1282": {
+      "x": 317,
+      "y": 0,
+      "w": 28,
+      "h": 11,
+      "hot_spot": [
+        14,
+        7
+      ],
+      "action_point": [
+        14,
+        7
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1273",
+            "1274"
+          ]
+        },
+        "4": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1275",
+            "1276"
+          ]
+        },
+        "8": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1277",
+            "1278"
+          ]
+        },
+        "12": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1279",
+            "1280"
+          ]
+        },
+        "16": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1281",
+            "1282"
+          ]
+        },
+        "20": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1283",
+            "1284"
+          ]
+        },
+        "24": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1285",
+            "1286"
+          ]
+        },
+        "28": {
+          "min_speed": 50,
+          "max_speed": 50,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "1287",
+            "1288"
+          ]
+        }
+      }
+    }
+  }
+}

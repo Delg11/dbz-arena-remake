@@ -1,0 +1,425 @@
+{
+  "name": "2 - Super Gohan",
+  "image": "super_gohan_sheet.png",
+  "sheetWidth": 255,
+  "sheetHeight": 23,
+  "frames": {
+    "88": {
+      "x": 0,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        9,
+        15
+      ],
+      "action_point": [
+        9,
+        15
+      ]
+    },
+    "120": {
+      "x": 16,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        6,
+        15
+      ],
+      "action_point": [
+        6,
+        15
+      ]
+    },
+    "208": {
+      "x": 32,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        9,
+        15
+      ],
+      "action_point": [
+        9,
+        15
+      ]
+    },
+    "210": {
+      "x": 48,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        6,
+        15
+      ],
+      "action_point": [
+        6,
+        15
+      ]
+    },
+    "212": {
+      "x": 64,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        9,
+        15
+      ],
+      "action_point": [
+        9,
+        15
+      ]
+    },
+    "214": {
+      "x": 80,
+      "y": 0,
+      "w": 15,
+      "h": 23,
+      "hot_spot": [
+        6,
+        15
+      ],
+      "action_point": [
+        6,
+        15
+      ]
+    },
+    "209": {
+      "x": 96,
+      "y": 0,
+      "w": 12,
+      "h": 21,
+      "hot_spot": [
+        6,
+        11
+      ],
+      "action_point": [
+        6,
+        11
+      ]
+    },
+    "211": {
+      "x": 109,
+      "y": 0,
+      "w": 12,
+      "h": 21,
+      "hot_spot": [
+        6,
+        14
+      ],
+      "action_point": [
+        6,
+        14
+      ]
+    },
+    "213": {
+      "x": 122,
+      "y": 0,
+      "w": 12,
+      "h": 21,
+      "hot_spot": [
+        6,
+        11
+      ],
+      "action_point": [
+        6,
+        11
+      ]
+    },
+    "215": {
+      "x": 135,
+      "y": 0,
+      "w": 12,
+      "h": 21,
+      "hot_spot": [
+        6,
+        14
+      ],
+      "action_point": [
+        6,
+        14
+      ]
+    },
+    "122": {
+      "x": 148,
+      "y": 0,
+      "w": 12,
+      "h": 19,
+      "hot_spot": [
+        6,
+        11
+      ],
+      "action_point": [
+        6,
+        11
+      ]
+    },
+    "124": {
+      "x": 161,
+      "y": 0,
+      "w": 12,
+      "h": 18,
+      "hot_spot": [
+        6,
+        11
+      ],
+      "action_point": [
+        6,
+        11
+      ]
+    },
+    "121": {
+      "x": 174,
+      "y": 0,
+      "w": 16,
+      "h": 17,
+      "hot_spot": [
+        7,
+        13
+      ],
+      "action_point": [
+        7,
+        13
+      ]
+    },
+    "123": {
+      "x": 191,
+      "y": 0,
+      "w": 16,
+      "h": 17,
+      "hot_spot": [
+        9,
+        13
+      ],
+      "action_point": [
+        9,
+        13
+      ]
+    },
+    "216": {
+      "x": 208,
+      "y": 0,
+      "w": 23,
+      "h": 15,
+      "hot_spot": [
+        15,
+        5
+      ],
+      "action_point": [
+        15,
+        5
+      ]
+    },
+    "217": {
+      "x": 232,
+      "y": 0,
+      "w": 23,
+      "h": 15,
+      "hot_spot": [
+        8,
+        5
+      ],
+      "action_point": [
+        8,
+        5
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "208"
+          ]
+        },
+        "8": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "209"
+          ]
+        },
+        "16": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "210"
+          ]
+        },
+        "24": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "211"
+          ]
+        }
+      }
+    },
+    "Walking": {
+      "slot": 1,
+      "directions": {
+        "0": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "208",
+            "212"
+          ]
+        },
+        "8": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "209",
+            "213"
+          ]
+        },
+        "16": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "210",
+            "214"
+          ]
+        },
+        "24": {
+          "min_speed": 8,
+          "max_speed": 8,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "211",
+            "215"
+          ]
+        }
+      }
+    },
+    "Disappearing": {
+      "slot": 4,
+      "directions": {
+        "0": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "216"
+          ]
+        },
+        "16": {
+          "min_speed": 100,
+          "max_speed": 100,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "217"
+          ]
+        }
+      }
+    },
+    "Jumping": {
+      "slot": 7,
+      "directions": {
+        "0": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "88"
+          ]
+        },
+        "8": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "209"
+          ]
+        },
+        "16": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "120"
+          ]
+        },
+        "24": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "211"
+          ]
+        }
+      }
+    },
+    "Stand_up": {
+      "slot": 11,
+      "directions": {
+        "0": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "121"
+          ]
+        },
+        "8": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "122"
+          ]
+        },
+        "16": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "123"
+          ]
+        },
+        "24": {
+          "min_speed": 1,
+          "max_speed": 100,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "124"
+          ]
+        }
+      }
+    }
+  }
+}

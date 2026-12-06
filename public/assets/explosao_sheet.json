@@ -1,0 +1,69 @@
+{
+  "name": "Explosao",
+  "image": "explosao_sheet.png",
+  "sheetWidth": 385,
+  "sheetHeight": 269,
+  "frames": {
+    "933": {
+      "x": 0,
+      "y": 0,
+      "w": 235,
+      "h": 192,
+      "hot_spot": [
+        117,
+        96
+      ],
+      "action_point": [
+        117,
+        96
+      ]
+    },
+    "932": {
+      "x": 236,
+      "y": 0,
+      "w": 149,
+      "h": 123,
+      "hot_spot": [
+        74,
+        61
+      ],
+      "action_point": [
+        74,
+        61
+      ]
+    },
+    "931": {
+      "x": 0,
+      "y": 193,
+      "w": 130,
+      "h": 76,
+      "hot_spot": [
+        65,
+        38
+      ],
+      "action_point": [
+        65,
+        38
+      ]
+    }
+  },
+  "animations": {
+    "Disappearing": {
+      "slot": 4,
+      "directions": {
+        "0": {
+          "min_speed": 35,
+          "max_speed": 35,
+          "repeat": 5,
+          "back_to": 0,
+          "frames": [
+            "931",
+            "932",
+            "933",
+            "932"
+          ]
+        }
+      }
+    }
+  }
+}

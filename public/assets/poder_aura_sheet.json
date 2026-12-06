@@ -1,0 +1,68 @@
+{
+  "name": "Poder",
+  "image": "poder_aura_sheet.png",
+  "sheetWidth": 362,
+  "sheetHeight": 160,
+  "frames": {
+    "580": {
+      "x": 0,
+      "y": 0,
+      "w": 120,
+      "h": 160,
+      "hot_spot": [
+        60,
+        80
+      ],
+      "action_point": [
+        60,
+        80
+      ]
+    },
+    "590": {
+      "x": 121,
+      "y": 0,
+      "w": 120,
+      "h": 160,
+      "hot_spot": [
+        60,
+        80
+      ],
+      "action_point": [
+        60,
+        80
+      ]
+    },
+    "649": {
+      "x": 242,
+      "y": 0,
+      "w": 120,
+      "h": 160,
+      "hot_spot": [
+        60,
+        80
+      ],
+      "action_point": [
+        60,
+        80
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 30,
+          "max_speed": 30,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "580",
+            "590",
+            "649"
+          ]
+        }
+      }
+    }
+  }
+}

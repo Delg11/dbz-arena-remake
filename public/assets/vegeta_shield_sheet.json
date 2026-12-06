@@ -1,0 +1,156 @@
+{
+  "name": "Vedita Campo de força",
+  "image": "vegeta_shield_sheet.png",
+  "sheetWidth": 484,
+  "sheetHeight": 193,
+  "frames": {
+    "724": {
+      "x": 0,
+      "y": 0,
+      "w": 97,
+      "h": 97,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        0,
+        -5
+      ]
+    },
+    "510": {
+      "x": 98,
+      "y": 0,
+      "w": 97,
+      "h": 96,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        -8,
+        -1
+      ]
+    },
+    "302": {
+      "x": 196,
+      "y": 0,
+      "w": 96,
+      "h": 96,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        -6,
+        -4
+      ]
+    },
+    "509": {
+      "x": 293,
+      "y": 0,
+      "w": 95,
+      "h": 96,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        -16,
+        -4
+      ]
+    },
+    "515": {
+      "x": 389,
+      "y": 0,
+      "w": 95,
+      "h": 96,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        -118,
+        -1
+      ]
+    },
+    "721": {
+      "x": 0,
+      "y": 98,
+      "w": 96,
+      "h": 95,
+      "hot_spot": [
+        48,
+        48
+      ],
+      "action_point": [
+        0,
+        -5
+      ]
+    },
+    "723": {
+      "x": 97,
+      "y": 98,
+      "w": 92,
+      "h": 92,
+      "hot_spot": [
+        46,
+        50
+      ],
+      "action_point": [
+        -49,
+        143
+      ]
+    },
+    "722": {
+      "x": 190,
+      "y": 98,
+      "w": 36,
+      "h": 64,
+      "hot_spot": [
+        19,
+        30
+      ],
+      "action_point": [
+        -2,
+        -12
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 35,
+          "max_speed": 35,
+          "repeat": 0,
+          "back_to": 0,
+          "frames": [
+            "724",
+            "302",
+            "509",
+            "510",
+            "515",
+            "721"
+          ]
+        }
+      }
+    },
+    "Disappearing": {
+      "slot": 4,
+      "directions": {
+        "0": {
+          "min_speed": 10,
+          "max_speed": 10,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "722",
+            "723"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dragon Ball Z - Arena (Remake Prototype)</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: #0d1016;
+        color: #e6edf3;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+        gap: 10px;
+      }
+      #game {
+        display: block;
+        width: 1024px;
+        max-width: 100%;
+        height: auto;
+        aspect-ratio: 1024 / 768;
+        image-rendering: pixelated;
+        image-rendering: crisp-edges;
+        border: 2px solid #2b3545;
+        background: #000;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      }
+      .controls {
+        font-size: 13px;
+        color: #b8c4d4;
+        background: #161b24;
+        border: 1px solid #2b3545;
+        border-radius: 6px;
+        padding: 8px 14px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+      }
+      .controls strong {
+        color: #ffd166;
+      }
+      kbd {
+        background: #232b38;
+        border: 1px solid #3a4659;
+        border-radius: 4px;
+        padding: 1px 5px;
+        font-size: 12px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #f0f6fc;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="game" width="1024" height="768"></canvas>
+    <div class="controls">
+      <span><strong>P1:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Espaço</kbd> pular · <kbd>L</kbd> voar · <kbd>J</kbd> golpe · <kbd>K</kbd> especial · <kbd>F</kbd> defesa/parry · <kbd>C</kbd>/<kbd>Shift</kbd> ki · <kbd>Q</kbd>/<kbd>T</kbd> transformar · <kbd>E</kbd> teleporte</span>
+      <span><strong>P2:</strong> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd>/<kbd>5</kbd> pular · <kbd>O</kbd>/<kbd>3</kbd> voar · <kbd>U</kbd>/<kbd>1</kbd> golpe · <kbd>I</kbd>/<kbd>2</kbd> especial · <kbd>H</kbd>/<kbd>7</kbd> defesa · <kbd>Shift Dir</kbd>/<kbd>4</kbd> ki · <kbd>P</kbd>/<kbd>0</kbd> transformar · <kbd>N</kbd>/<kbd>6</kbd> teleporte</span>
+      <span><strong>Sistema:</strong> <kbd>F1</kbd> debug · <kbd>M</kbd> som · <kbd>Esc</kbd> menu · 1-2 Gamepads suportados</span>
+    </div>
+    <script>
+      if (window.location.protocol === "file:") {
+        var c = document.getElementById("game");
+        var ctx = c && c.getContext ? c.getContext("2d") : null;
+        if (ctx) {
+          ctx.fillStyle = "#111622";
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.fillStyle = "#ffd166";
+          ctx.font = "bold 22px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Abra via servidor HTTP local (Vite), nao direto por file://", c.width / 2, c.height / 2 - 24);
+          ctx.fillStyle = "#e6edf3";
+          ctx.font = "16px ui-monospace, SFMono-Regular, Menlo, monospace";
+          ctx.fillText("Rode: npm run dev  e acesse http://localhost:5173", c.width / 2, c.height / 2 + 12);
+        }
+      }
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,113 @@
+{
+  "name": "Impacto",
+  "image": "impacto_sheet.png",
+  "sheetWidth": 91,
+  "sheetHeight": 23,
+  "frames": {
+    "147": {
+      "x": 0,
+      "y": 0,
+      "w": 22,
+      "h": 23,
+      "hot_spot": [
+        10,
+        13
+      ],
+      "action_point": [
+        10,
+        13
+      ]
+    },
+    "148": {
+      "x": 23,
+      "y": 0,
+      "w": 26,
+      "h": 19,
+      "hot_spot": [
+        13,
+        14
+      ],
+      "action_point": [
+        13,
+        14
+      ]
+    },
+    "189": {
+      "x": 50,
+      "y": 0,
+      "w": 19,
+      "h": 15,
+      "hot_spot": [
+        7,
+        14
+      ],
+      "action_point": [
+        7,
+        14
+      ]
+    },
+    "146": {
+      "x": 70,
+      "y": 0,
+      "w": 13,
+      "h": 12,
+      "hot_spot": [
+        6,
+        6
+      ],
+      "action_point": [
+        6,
+        6
+      ]
+    },
+    "258": {
+      "x": 84,
+      "y": 0,
+      "w": 3,
+      "h": 10,
+      "hot_spot": [
+        0,
+        9
+      ],
+      "action_point": [
+        0,
+        9
+      ]
+    },
+    "296": {
+      "x": 88,
+      "y": 0,
+      "w": 3,
+      "h": 10,
+      "hot_spot": [
+        0,
+        9
+      ],
+      "action_point": [
+        0,
+        9
+      ]
+    }
+  },
+  "animations": {
+    "Stopped": {
+      "slot": 0,
+      "directions": {
+        "0": {
+          "min_speed": 25,
+          "max_speed": 25,
+          "repeat": 1,
+          "back_to": 0,
+          "frames": [
+            "146",
+            "147",
+            "148",
+            "189",
+            "258",
+            "296"
+          ]
+        }
+      }
+    }
+  }
+}
