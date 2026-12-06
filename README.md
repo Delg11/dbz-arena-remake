@@ -30,6 +30,3 @@ Remake em **TypeScript + HTML5 Canvas puro (Vite)** do clássico *Dragon Ball Z 
 npm install
 npm run dev
 ```
-
-## Publicar no GitHub Pages
-O repositório já inclui `.github/workflows/deploy.yml`. Após enviar para o GitHub na branch `main`, ative em **Settings → Pages → Source: GitHub Actions** para gerar o link jogável direto no navegador.
