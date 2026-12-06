@@ -2,7 +2,13 @@
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d1016" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
     <title>Dragon Ball Z - Arena (Remake Prototype)</title>
     <style>
       * {
@@ -64,7 +70,7 @@
     <div class="controls">
       <span><strong>P1:</strong> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> mover · <kbd>Espaço</kbd> pular · <kbd>L</kbd> voar · <kbd>J</kbd> golpe · <kbd>K</kbd> especial · <kbd>F</kbd> defesa/parry · <kbd>C</kbd>/<kbd>Shift</kbd> ki · <kbd>Q</kbd>/<kbd>T</kbd> transformar · <kbd>E</kbd> teleporte</span>
       <span><strong>P2:</strong> <kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> mover · <kbd>Enter</kbd>/<kbd>5</kbd> pular · <kbd>O</kbd>/<kbd>3</kbd> voar · <kbd>U</kbd>/<kbd>1</kbd> golpe · <kbd>I</kbd>/<kbd>2</kbd> especial · <kbd>H</kbd>/<kbd>7</kbd> defesa · <kbd>Shift Dir</kbd>/<kbd>4</kbd> ki · <kbd>P</kbd>/<kbd>0</kbd> transformar · <kbd>N</kbd>/<kbd>6</kbd> teleporte</span>
-      <span><strong>Sistema:</strong> <kbd>F1</kbd> debug · <kbd>M</kbd> som · <kbd>Esc</kbd> menu · 1-2 Gamepads suportados</span>
+      <span><strong>Sistema:</strong> <kbd>F1</kbd> debug · <kbd>M</kbd> som · <kbd>Esc</kbd> menu · 1-2 Gamepads suportados · <button type="button" id="toggle-virtual-gamepad" class="vg-desktop-toggle">Controle Virtual</button></span>
     </div>
     <script>
       if (window.location.protocol === "file:") {

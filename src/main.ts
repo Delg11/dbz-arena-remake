@@ -9,6 +9,7 @@ import { Input } from "./engine/Input";
 import { SoundManager } from "./engine/SoundManager";
 import { ArenaScene, type FighterPack } from "./scenes/ArenaScene";
 import { SelectScene, type MatchSelection } from "./scenes/SelectScene";
+import { VirtualGamepad } from "./ui/VirtualGamepad";
 
 interface ActiveScene {
   update(dt: number, input: Input): void;
@@ -60,11 +61,13 @@ async function bootstrap(): Promise<void> {
       if (sound.isBgmPlaying) {
         window.removeEventListener("keydown", unlockAudio);
         window.removeEventListener("pointerdown", unlockAudio);
+        window.removeEventListener("touchstart", unlockAudio);
       }
     });
   };
   window.addEventListener("keydown", unlockAudio);
   window.addEventListener("pointerdown", unlockAudio);
+  window.addEventListener("touchstart", unlockAudio, { passive: true });
 
   const rosterRes = await fetch("./assets/roster.json");
   if (!rosterRes.ok) throw new Error("Failed to load roster.json");
@@ -147,6 +150,12 @@ async function bootstrap(): Promise<void> {
   };
 
   const input = new Input(window);
+  const virtualGamepad = new VirtualGamepad(input);
+  const toggleGamepadBtn = document.getElementById("toggle-virtual-gamepad");
+  toggleGamepadBtn?.addEventListener("click", () => {
+    virtualGamepad.toggle();
+  });
+
   let lastSelection: MatchSelection = {
     p1Index: 0,
     p2Index: 1,
@@ -155,10 +164,13 @@ async function bootstrap(): Promise<void> {
   };
   let tournamentWins = loadWins();
   let activeScene: ActiveScene;
+  let activeArena: ArenaScene | null = null;
   let currentArenaSheet: LoadedArenaSheet | undefined;
 
   const openSelect = (): void => {
     currentArenaSheet = undefined;
+    activeArena = null;
+    virtualGamepad.onSceneChange("select");
     sound.loadBgm("./assets/audio/escolha.mp3", 0.28);
     void sound.tryPlayBgm();
     activeScene = new SelectScene({
@@ -211,7 +223,7 @@ async function bootstrap(): Promise<void> {
       // Award tournament win count upon reaching/winning final if user advances
     }
 
-    activeScene = new ArenaScene({
+    activeArena = new ArenaScene({
       arena,
       arenaName: arenaMeta.name,
       p1,
@@ -249,6 +261,8 @@ async function bootstrap(): Promise<void> {
         openSelect();
       },
     });
+    activeScene = activeArena;
+    virtualGamepad.onSceneChange("arena");
   };
 
   const startMatch = async (sel: MatchSelection): Promise<void> => {
@@ -264,7 +278,7 @@ async function bootstrap(): Promise<void> {
     sound.loadBgm(arenaMeta.bgm, 0.28);
     void sound.tryPlayBgm();
 
-    activeScene = new ArenaScene({
+    activeArena = new ArenaScene({
       arena,
       arenaName: arenaMeta.name,
       p1,
@@ -284,6 +298,8 @@ async function bootstrap(): Promise<void> {
       },
       onExitToSelect: openSelect,
     });
+    activeScene = activeArena;
+    virtualGamepad.onSceneChange("arena");
   };
 
   openSelect();
@@ -294,6 +310,16 @@ async function bootstrap(): Promise<void> {
       input.pollGamepads();
       activeScene.update(dt, input);
       input.endFrame();
+      const hud = activeArena?.getHudState();
+      virtualGamepad.syncState({
+        scene: activeArena ? "arena" : "select",
+        isMuted: sound.isMuted,
+        isFlying: hud?.isFlying ?? false,
+        canTransform: hud?.canTransform ?? false,
+        isSuperSaiyan: hud?.isSuperSaiyan ?? false,
+        hasWinner: hud?.hasWinner ?? false,
+        isTournamentNext: hud?.isTournamentNext ?? false,
+      });
     },
     () => {
       activeScene.render(ctx, currentArenaSheet);

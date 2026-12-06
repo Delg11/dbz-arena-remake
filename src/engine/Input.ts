@@ -52,6 +52,8 @@ export class Input implements InputReader {
   private readonly pressed = new Set<string>();
   private readonly padDown = new Set<string>();
   private readonly prevPadDown = new Set<string>();
+  private readonly virtualDown = new Set<string>();
+  private readonly virtualPressed = new Set<string>();
 
   constructor(target: Window = window) {
     target.addEventListener("keydown", this.handleKeyDown);
@@ -78,7 +80,25 @@ export class Input implements InputReader {
     this.pressed.clear();
     this.padDown.clear();
     this.prevPadDown.clear();
+    this.virtualDown.clear();
+    this.virtualPressed.clear();
   };
+
+  setVirtualCode(code: string, active: boolean): void {
+    if (active) {
+      if (!this.virtualDown.has(code)) {
+        this.virtualPressed.add(code);
+      }
+      this.virtualDown.add(code);
+    } else {
+      this.virtualDown.delete(code);
+    }
+  }
+
+  clearVirtual(): void {
+    this.virtualDown.clear();
+    this.virtualPressed.clear();
+  }
 
   pollGamepads(): void {
     this.prevPadDown.clear();
@@ -116,12 +136,22 @@ export class Input implements InputReader {
   }
 
   isDown(code: string): boolean {
-    return this.down.has(code) || this.padDown.has(code);
+    return (
+      this.down.has(code) ||
+      this.padDown.has(code) ||
+      this.virtualDown.has(code)
+    );
   }
 
   isAnyDown(codes: readonly string[]): boolean {
     for (const code of codes) {
-      if (this.down.has(code) || this.padDown.has(code)) return true;
+      if (
+        this.down.has(code) ||
+        this.padDown.has(code) ||
+        this.virtualDown.has(code)
+      ) {
+        return true;
+      }
     }
     return false;
   }
@@ -129,6 +159,7 @@ export class Input implements InputReader {
   wasPressed(code: string): boolean {
     return (
       this.pressed.has(code) ||
+      this.virtualPressed.has(code) ||
       (this.padDown.has(code) && !this.prevPadDown.has(code))
     );
   }
@@ -137,6 +168,7 @@ export class Input implements InputReader {
     for (const code of codes) {
       if (
         this.pressed.has(code) ||
+        this.virtualPressed.has(code) ||
         (this.padDown.has(code) && !this.prevPadDown.has(code))
       ) {
         return true;
@@ -147,5 +179,6 @@ export class Input implements InputReader {
 
   endFrame(): void {
     this.pressed.clear();
+    this.virtualPressed.clear();
   }
 }

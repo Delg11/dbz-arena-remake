@@ -20,6 +20,14 @@ import {
 } from "../entities/Projectile";
 import type { GameMode } from "./SelectScene";
 
+export interface ArenaHudState {
+  isFlying: boolean;
+  canTransform: boolean;
+  isSuperSaiyan: boolean;
+  hasWinner: boolean;
+  isTournamentNext: boolean;
+}
+
 export interface FighterPack {
   meta: FighterRosterEntry;
   base: LoadedSpriteSheet;
@@ -317,6 +325,21 @@ export class ArenaScene {
 
   private addShake(amount: number): void {
     this.shakeIntensity = Math.min(18, Math.max(this.shakeIntensity, amount));
+  }
+
+  getHudState(): ArenaHudState {
+    const p1 = this.fighters[0];
+    return {
+      isFlying: p1.isFlying,
+      canTransform: !p1.isSuperSaiyan && !p1.isDead && p1.ki >= p1.maxKi,
+      isSuperSaiyan: p1.isSuperSaiyan,
+      hasWinner: this.winnerLabel !== null,
+      isTournamentNext:
+        this.winnerLabel !== null &&
+        this.mode === "tournament" &&
+        this.winnerId === "p1" &&
+        Boolean(this.onNextTournamentMatch),
+    };
   }
 
   update(dt: number, input: Input): void {

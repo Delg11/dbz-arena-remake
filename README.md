@@ -24,6 +24,8 @@ Remake em **TypeScript + HTML5 Canvas puro (Vite)** do clássico *Dragon Ball Z 
 
 **Sistema:** `F1` debug (`hot_spot` / `action_point` / caixas das pedras) · `M` mutar som · `Esc` voltar à seleção · `Tab` trocar modo na seleção · `Q`/`E` trocar arena.
 
+**Celular / Touch:** Ao acessar por dispositivos móveis ou telas touch, um **gamepad virtual multi-touch** é exibido automaticamente (com layout dedicado em modo retrato e overlay translúcido nos cantos em modo paisagem). No desktop, é possível ativá-lo pelo botão **Controle Virtual** no rodapé ou via `?gamepad=1` na URL.
+
 ## Rodar localmente
 
 ```bash

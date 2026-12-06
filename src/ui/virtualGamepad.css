@@ -1,0 +1,462 @@
+#virtual-gamepad,
+#vg-reopen-btn {
+  display: none;
+}
+
+.vg-desktop-toggle {
+  background: #232b38;
+  border: 1px solid #3a4659;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  color: #ffd166;
+  cursor: pointer;
+}
+
+.vg-desktop-toggle:hover {
+  background: #2c3749;
+  border-color: #ffd166;
+}
+
+#vg-reopen-btn.is-visible {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  z-index: 30;
+  background: rgba(18, 25, 40, 0.85);
+  color: #ffd43b;
+  border: 1px solid rgba(255, 212, 59, 0.45);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html:has(body.mobile-gamepad-active),
+body.mobile-gamepad-active {
+  overscroll-behavior: none;
+  overflow: hidden;
+}
+
+body.mobile-gamepad-active {
+  --vg-stick-size: 132px;
+  --vg-knob-size: 54px;
+  --vg-btn-size: 52px;
+  --vg-shoulder-w: 62px;
+  --vg-shoulder-h: 32px;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  justify-content: flex-start;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+body.mobile-gamepad-active .controls {
+  display: none;
+}
+
+body.mobile-gamepad-active #virtual-gamepad {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Shared button styles */
+#virtual-gamepad button {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #f0f6fc;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 60ms ease, filter 80ms ease, box-shadow 80ms ease;
+}
+
+.vg-utility-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+}
+
+.vg-util-btn {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(24, 32, 48, 0.86);
+  border: 1px solid rgba(130, 150, 185, 0.38);
+  backdrop-filter: blur(4px);
+}
+
+.vg-util-btn[hidden] {
+  display: none;
+}
+
+.vg-util-primary {
+  background: rgba(34, 155, 96, 0.88);
+  border-color: #4ade80;
+  color: #fff;
+}
+
+.vg-util-btn.is-muted {
+  color: #ff8787;
+  border-color: rgba(255, 107, 107, 0.6);
+}
+
+.vg-util-btn.is-active {
+  border-color: #60a5fa;
+  color: #93c5fd;
+}
+
+.vg-util-btn.is-highlight {
+  background: rgba(234, 179, 8, 0.9);
+  border-color: #fde047;
+  color: #0b101b;
+  animation: vg-pulse-gold 1.1s infinite ease-in-out;
+}
+
+.vg-util-hide {
+  padding: 0 9px;
+  color: #b8c4d4;
+}
+
+.vg-deck {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+  gap: 12px;
+}
+
+.vg-left,
+.vg-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.vg-shoulders {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.vg-btn-shoulder {
+  width: var(--vg-shoulder-w);
+  height: var(--vg-shoulder-h);
+  border-radius: 999px;
+  font-size: 11px;
+  background: rgba(25, 34, 52, 0.88);
+  border: 1.5px solid rgba(148, 163, 184, 0.48);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.4);
+}
+
+.vg-btn-def {
+  border-color: rgba(167, 139, 250, 0.7);
+  color: #ddd6fe;
+}
+
+.vg-btn-ki {
+  border-color: rgba(56, 189, 248, 0.75);
+  color: #bae6fd;
+}
+
+.vg-btn-fly {
+  border-color: rgba(96, 165, 250, 0.7);
+  color: #bfdbfe;
+}
+
+.vg-btn-fly.is-latched {
+  background: rgba(37, 99, 235, 0.85);
+  border-color: #93c5fd;
+  color: #ffffff;
+  box-shadow: 0 0 14px rgba(59, 130, 246, 0.7);
+}
+
+.vg-btn-tp {
+  border-color: rgba(45, 212, 191, 0.72);
+  color: #99f6e4;
+}
+
+/* Virtual Analog Stick */
+.vg-stick-zone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.vg-stick-base {
+  position: relative;
+  width: var(--vg-stick-size);
+  height: var(--vg-stick-size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(28, 37, 56, 0.78) 0%,
+    rgba(13, 18, 29, 0.9) 72%
+  );
+  border: 2px solid rgba(148, 163, 184, 0.42);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55), 0 6px 18px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.vg-dir-marker {
+  position: absolute;
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(148, 163, 184, 0.45);
+  pointer-events: none;
+  transition: color 70ms ease, text-shadow 70ms ease;
+}
+
+.vg-dir-marker.is-active {
+  color: #ffd43b;
+  text-shadow: 0 0 8px rgba(255, 212, 59, 0.85);
+}
+
+.vg-dir-n {
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vg-dir-s {
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.vg-dir-w {
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vg-dir-e {
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.vg-stick-knob {
+  width: var(--vg-knob-size);
+  height: var(--vg-knob-size);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #4b5c7d, #1e2738 75%);
+  border: 2px solid rgba(255, 212, 59, 0.65);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.vg-stick-knob.is-active {
+  border-color: #ffd43b;
+  box-shadow: 0 0 16px rgba(255, 212, 59, 0.55);
+}
+
+/* 4-Button Diamond */
+.vg-diamond {
+  display: grid;
+  grid-template-columns: repeat(3, var(--vg-btn-size));
+  grid-template-rows: repeat(3, var(--vg-btn-size));
+  gap: 2px;
+  align-items: center;
+  justify-items: center;
+}
+
+.vg-btn-face {
+  width: var(--vg-btn-size);
+  height: var(--vg-btn-size);
+  border-radius: 50%;
+  font-size: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.vg-btn-esp {
+  grid-column: 2;
+  grid-row: 1;
+  background: radial-gradient(circle at 35% 30%, #0ea5e9, #0369a1);
+  border: 2px solid #7dd3fc;
+}
+
+.vg-btn-atk {
+  grid-column: 1;
+  grid-row: 2;
+  background: radial-gradient(circle at 35% 30%, #fb923c, #c2410c);
+  border: 2px solid #fdba74;
+}
+
+.vg-btn-ssj {
+  grid-column: 3;
+  grid-row: 2;
+  background: radial-gradient(circle at 35% 30%, #eab308, #854d0e);
+  border: 2px solid #fde047;
+}
+
+.vg-btn-jump {
+  grid-column: 2;
+  grid-row: 3;
+  background: radial-gradient(circle at 35% 30%, #22c55e, #15803d);
+  border: 2px solid #86efac;
+}
+
+.vg-btn-ssj.is-ready {
+  animation: vg-pulse-gold 1s infinite ease-in-out;
+}
+
+.vg-btn-ssj.is-super {
+  background: radial-gradient(circle at 35% 30%, #fef08a, #ca8a04);
+  color: #1a1200;
+  box-shadow: 0 0 18px rgba(250, 204, 21, 0.85);
+}
+
+#virtual-gamepad button.is-pressed {
+  transform: scale(0.91);
+  filter: brightness(1.25);
+}
+
+@keyframes vg-pulse-gold {
+  0%,
+  100% {
+    box-shadow: 0 0 8px rgba(250, 204, 21, 0.65);
+  }
+  50% {
+    box-shadow: 0 0 22px rgba(254, 240, 138, 1);
+  }
+}
+
+/* Portrait layout: handheld split below canvas without overlapping arena */
+@media (orientation: portrait) {
+  body.mobile-gamepad-active #game {
+    width: 100%;
+    max-width: 100vw;
+    max-height: 48dvh;
+    object-fit: contain;
+    border-left: 0;
+    border-right: 0;
+    flex-shrink: 0;
+  }
+
+  body.mobile-gamepad-active #virtual-gamepad {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    background: linear-gradient(180deg, #101521 0%, #090c12 100%);
+    border-top: 1px solid #263145;
+    padding: 6px max(12px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+
+  body.mobile-gamepad-active .vg-deck {
+    margin: auto 0;
+  }
+}
+
+@media (orientation: portrait) and (max-width: 380px) {
+  body.mobile-gamepad-active {
+    --vg-stick-size: 112px;
+    --vg-knob-size: 46px;
+    --vg-btn-size: 45px;
+    --vg-shoulder-w: 54px;
+    --vg-shoulder-h: 28px;
+  }
+}
+
+/* Landscape layout: full-height canvas with translucent corner clusters */
+@media (orientation: landscape) {
+  body.mobile-gamepad-active {
+    justify-content: center;
+    align-items: center;
+    --vg-stick-size: 120px;
+    --vg-knob-size: 50px;
+    --vg-btn-size: 48px;
+    --vg-shoulder-w: 58px;
+    --vg-shoulder-h: 30px;
+  }
+
+  body.mobile-gamepad-active #game {
+    width: auto;
+    height: 100dvh;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-top: 0;
+    border-bottom: 0;
+  }
+
+  body.mobile-gamepad-active #virtual-gamepad {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  body.mobile-gamepad-active .vg-left {
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    opacity: 0.78;
+  }
+
+  body.mobile-gamepad-active .vg-right {
+    position: fixed;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    pointer-events: auto;
+    opacity: 0.78;
+  }
+
+  body.mobile-gamepad-active .vg-utility-bar {
+    position: fixed;
+    left: 50%;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    pointer-events: auto;
+    opacity: 0.85;
+    max-width: calc(100vw - 320px);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 430px) {
+  body.mobile-gamepad-active {
+    --vg-stick-size: 102px;
+    --vg-knob-size: 42px;
+    --vg-btn-size: 41px;
+    --vg-shoulder-w: 52px;
+    --vg-shoulder-h: 26px;
+  }
+
+  body.mobile-gamepad-active .vg-left,
+  body.mobile-gamepad-active .vg-right {
+    gap: 6px;
+  }
+}
